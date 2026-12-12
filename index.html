@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3F2FB" />
+  <meta name="description" content="Track horses, barefoot hoof trims, trim cycles and before-and-after hoof photos." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>Trim on Track — Barefoot Hoof Trim &amp; Cycle Tracker</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +56,29 @@
       overflow-x: hidden;
       background: linear-gradient(155deg, #F3F2FB 0%, #ECEEFA 50%, #F5F2FB 100%);
       min-height: 100vh;
+      min-height: 100dvh;
       color: #2A235C;
+      -webkit-text-size-adjust: 100%;
+    }
+    body { padding-bottom: calc(7rem + env(safe-area-inset-bottom)); }
+    /* Keep dialogs usable on short phone screens and around display cut-outs. */
+    #modal-horse > div, #modal-settings > div, #modal-confirm > div {
+      max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    #modal-trim > div {
+      max-height: calc(100dvh - 1rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+      overscroll-behavior: contain;
+    }
+    nav[aria-label="Primary Bottom Navigation"] {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    button, input, select, textarea { touch-action: manipulation; }
+    input, select, textarea { font-size: max(16px, 1em); }
+    @media (max-width: 380px) {
+      header .relative.w-36 { width: 8rem; }
+      #barn-overview-heading { font-size: 0.95rem; }
     }
     ::-webkit-scrollbar {
       width: 6px;
@@ -107,7 +134,8 @@
   </header>
 
   <!-- Toast Banner -->
-  <div id="toast-container" class="fixed bottom-24 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="storage-warning" class="hidden fixed top-3 left-3 right-3 z-[100] rounded-xl bg-amber-100 border border-amber-300 text-amber-900 p-3 text-xs font-semibold shadow-lg">Storage could not save your latest changes. Please export a JSON backup.</div>
+    <div id="toast-container" class="fixed bottom-24 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Main Container -->
   <main class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
@@ -568,6 +596,10 @@
       <div class="border-t border-lilac-100 pt-4 space-y-2.5">
         <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700 block">Backup &amp; Sample Data</span>
         <div class="flex flex-wrap gap-2">
+          <button type="button" id="pwa-install-btn" onclick="app.installApp()"
+            class="hidden px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-500 hover:bg-lilac-600 text-white border border-lilac-500 transition">
+            Install Trim on Track
+          </button>
           <button type="button" onclick="app.exportData()"
             class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200 transition">
             Download JSON Backup
@@ -1108,46 +1140,109 @@
         afterPhotos: createEmptyPhotoSet()
       },
 
-      init() {
-        this.loadState();
+      async init() {
+        await this.loadState();
         this.updateUserHeadings();
         this.renderOverview();
       },
 
-      loadState() {
+      openDatabase() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('IndexedDB is not supported'));
+          const request = indexedDB.open('TrimOnTrackDB', 1);
+          request.onupgradeneeded = () => {
+            const db = request.result;
+            if (!db.objectStoreNames.contains('appState')) db.createObjectStore('appState');
+          };
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error || new Error('Could not open app storage'));
+        });
+      },
+
+      async readDatabaseState() {
+        const db = await this.openDatabase();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('appState', 'readonly');
+          const request = tx.objectStore('appState').get('state');
+          request.onsuccess = () => { db.close(); resolve(request.result || null); };
+          request.onerror = () => { db.close(); reject(request.error); };
+        });
+      },
+
+      async writeDatabaseState(state) {
+        const db = await this.openDatabase();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction('appState', 'readwrite');
+          tx.objectStore('appState').put(state, 'state');
+          tx.oncomplete = () => { db.close(); resolve(); };
+          tx.onerror = () => { db.close(); reject(tx.error || new Error('Could not save app data')); };
+          tx.onabort = () => { db.close(); reject(tx.error || new Error('App data save was interrupted')); };
+        });
+      },
+
+      normalizeLoadedState(parsed) {
+        if (!parsed || !Array.isArray(parsed.horses)) return null;
+        parsed.horses.forEach(h => {
+          if (!h.stable) h.stable = 'Main Barn';
+          if (!h.trimCycleWeeks) h.trimCycleWeeks = 6;
+          (h.trims || []).forEach(t => {
+            t.beforePhotos = { ...createEmptyPhotoSet(), ...(t.beforePhotos || {}) };
+            t.afterPhotos = { ...createEmptyPhotoSet(), ...(t.afterPhotos || {}) };
+          });
+        });
+        if (!parsed.userName) parsed.userName = 'Jennifer';
+        if (!parsed.statusFilter) parsed.statusFilter = 'ALL';
+        if (!parsed.stableFilter) parsed.stableFilter = 'ALL';
+        return parsed;
+      },
+
+      async loadState() {
+        // Prefer IndexedDB, which can store substantially more photo data than localStorage.
+        try {
+          const stored = this.normalizeLoadedState(await this.readDatabaseState());
+          if (stored) { this.state = stored; return; }
+        } catch (e) {
+          console.warn('IndexedDB unavailable; trying legacy browser storage:', e);
+        }
+
+        // One-time migration: move existing localStorage data (including photos) into IndexedDB.
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && Array.isArray(parsed.horses)) {
-              parsed.horses.forEach(h => {
-                if (!h.stable) h.stable = 'Main Barn';
-                if (!h.trimCycleWeeks) h.trimCycleWeeks = 6;
-                (h.trims || []).forEach(t => {
-                  t.beforePhotos = { ...createEmptyPhotoSet(), ...(t.beforePhotos || {}) };
-                  t.afterPhotos = { ...createEmptyPhotoSet(), ...(t.afterPhotos || {}) };
-                });
-              });
-              if (!parsed.userName) parsed.userName = 'Jennifer';
-              if (!parsed.statusFilter) parsed.statusFilter = 'ALL';
-              if (!parsed.stableFilter) parsed.stableFilter = 'ALL';
-              this.state = parsed;
+            const legacy = this.normalizeLoadedState(JSON.parse(raw));
+            if (legacy) {
+              this.state = legacy;
+              try {
+                await this.writeDatabaseState(legacy);
+                localStorage.removeItem(STORAGE_KEY);
+              } catch (e) {
+                console.warn('Could not migrate to IndexedDB; keeping legacy storage:', e);
+              }
               return;
             }
           }
-        } catch (e) {
-          console.error('Error loading state:', e);
-        }
+        } catch (e) { console.error('Error loading legacy state:', e); }
+
         this.state = buildDefaultState();
         this.saveState();
       },
 
       saveState() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
-        } catch (e) {
-          this.toast('Browser storage full. Consider downloading a JSON backup.', 'amber');
-        }
+        if (!this.state) return;
+        // Serialize writes so rapid edits/photo uploads cannot overwrite a newer save.
+        this.pendingSave = (this.pendingSave || Promise.resolve())
+          .then(() => this.writeDatabaseState(this.state))
+          .then(() => {
+            const notice = document.getElementById('storage-warning');
+            if (notice) notice.classList.add('hidden');
+          })
+          .catch((e) => {
+            console.error('Could not save app data:', e);
+            const notice = document.getElementById('storage-warning');
+            if (notice) notice.classList.remove('hidden');
+            this.toast('Could not save data. Export a JSON backup before closing.', 'amber');
+          });
+        return this.pendingSave;
       },
 
       updateUserHeadings() {
@@ -1173,6 +1268,22 @@
 
       getSortedTrims(horse) {
         return [...(horse.trims || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+      },
+
+      getTrimTimingLabel(horse, trimIndex, trims) {
+        if (trimIndex <= 0) return '';
+        const previous = trims[trimIndex - 1];
+        const actual = new Date(trims[trimIndex].date + 'T12:00:00');
+        const due = new Date(previous.date + 'T12:00:00');
+        due.setDate(due.getDate() + (parseInt(horse.trimCycleWeeks, 10) || 6) * 7);
+        const diffDays = Math.round((actual - due) / 86400000);
+        if (diffDays === 0) return 'On schedule';
+        const weeks = Math.floor(Math.abs(diffDays) / 7);
+        const days = Math.abs(diffDays) % 7;
+        const amount = weeks > 0
+          ? `${weeks} week${weeks === 1 ? '' : 's'}${days ? ` ${days} day${days === 1 ? '' : 's'}` : ''}`
+          : `${days} day${days === 1 ? '' : 's'}`;
+        return diffDays > 0 ? `${amount} overdue` : `${amount} early`;
       },
 
       getHorseStatus(horse) {
@@ -1663,6 +1774,7 @@
                     ${this.escapeHTML(trim.hoofScope || 'All 4 Hooves')}
                   </span>
                   ${intervalSincePrev ? `<span class="text-[11px] font-semibold text-periwinkle-600 bg-periwinkle-50 px-2 py-0.5 rounded-lg border border-periwinkle-200">${intervalSincePrev}</span>` : ''}
+                  ${trim.trimNum > 1 ? `<span class="text-[11px] font-bold ${this.getTrimTimingLabel(horse, trim.trimNum - 1, trims).includes('overdue') ? 'text-rose-700 bg-rose-50 border-rose-200' : this.getTrimTimingLabel(horse, trim.trimNum - 1, trims).includes('early') ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-lilac-700 bg-lilac-50 border-lilac-200'} px-2 py-0.5 rounded-lg border">${this.getTrimTimingLabel(horse, trim.trimNum - 1, trims)}</span>` : ''}
                 </div>
 
                 <div class="flex items-center gap-1.5">
@@ -2413,6 +2525,15 @@
         document.getElementById(id).classList.add('hidden');
       },
 
+      async installApp() {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        const button = document.getElementById('pwa-install-btn');
+        if (button) button.classList.add('hidden');
+      },
+
       exportData() {
         const blob = new Blob([JSON.stringify(this.state, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -2465,8 +2586,26 @@
       }
     };
 
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      const button = document.getElementById('pwa-install-btn');
+      if (button) button.classList.remove('hidden');
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      const button = document.getElementById('pwa-install-btn');
+      if (button) button.classList.add('hidden');
+    });
+
     window.onload = function () {
       app.init();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+          console.warn('Offline support could not be enabled:', error);
+        });
+      }
     };
   </script>
 </body>
