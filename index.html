@@ -1,0 +1,3744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#5B54A4" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Trim on Track" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <title>Trim on Track — Barefoot Hoof Trim &amp; Cycle Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            lilac: {
+              50: '#F4F3FC',
+              100: '#ECEAFA',
+              150: '#E3E0F7',
+              200: '#D6D1F2',
+              300: '#BCB3E6',
+              400: '#9A8ED6',
+              500: '#5B54A4',
+              600: '#4C458E',
+              700: '#3D3776',
+              800: '#2E295B',
+              900: '#1F1D36',
+            },
+            periwinkle: {
+              50: '#F0F3FC',
+              100: '#E2E7F9',
+              200: '#C8D2F3',
+              500: '#6577CE',
+              600: '#5061B5',
+            }
+          },
+          boxShadow: {
+            'soft': '0 4px 20px -2px rgba(91, 84, 164, 0.09)',
+            'card': '0 2px 10px -1px rgba(31, 29, 54, 0.06), 0 0 1px 1px rgba(91, 84, 164, 0.14)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background: linear-gradient(160deg, #F4F3FC 0%, #ECEAFA 55%, #E3E0F7 100%);
+      min-height: 100vh;
+      color: #1F1D36;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ECEAFA;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #BCB3E6;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9A8ED6;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-lilac-200 selection:text-lilac-900 pb-24">
+
+  <!-- Hidden file input for 1-tap "+ Add Picture" directly on any trim photo box -->
+  <input type="file" id="direct-slot-file-input" accept="image/*" class="hidden" />
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#F4F3FC]/92 border-b border-lilac-200/80">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="app.setView('overview')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-lilac-500 to-periwinkle-500 flex items-center justify-center text-white shadow-soft shrink-0">
+          <!-- Custom Minimalist Barefoot Hoof Solar-Profile Emblem -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3.2C7.4 3.2 4.6 7.4 4.8 12.6C5 16.6 7.1 19.7 9.4 20.4C10.3 20.7 11.1 20.1 12 20.1C12.9 20.1 13.7 20.7 14.6 20.4C16.9 19.7 19 16.6 19.2 12.6C19.4 7.4 16.6 3.2 12 3.2Z"/>
+            <path d="M12 5.4C8.7 5.4 6.8 8.6 7 12.5C7.1 15.1 8.3 17.2 9.7 17.9" opacity="0.65" stroke-width="1.3"/>
+            <path d="M12 5.4C15.3 5.4 17.2 8.6 17 12.5C16.9 15.1 15.7 17.2 14.3 17.9" opacity="0.65" stroke-width="1.3"/>
+            <path d="M12 10.2L9.3 18.8C10.2 18.3 11.1 18.1 12 18.1C12.9 18.1 13.8 18.3 14.7 18.8L12 10.2Z" fill="currentColor" fill-opacity="0.22"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-lilac-900 leading-tight truncate">Trim on Track</h1>
+          <p class="text-[11px] font-medium text-lilac-600 hidden sm:block">Barefoot Hoof Trim &amp; Cycle Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Quick Search Input -->
+        <div class="relative w-28 sm:w-48">
+          <input type="text" id="global-horse-search" oninput="app.onQuickSearch()" placeholder="Find horse/barn..."
+            class="w-full pl-7 pr-6 py-2 rounded-xl bg-white border border-lilac-200 focus:border-lilac-500 focus:outline-none text-xs font-medium text-lilac-900" />
+          <svg class="w-3.5 h-3.5 text-lilac-400 absolute left-2 top-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <button type="button" id="clear-search-btn" onclick="app.clearQuickSearch()" class="hidden absolute right-1.5 top-1.5 text-lilac-400 hover:text-lilac-700 text-sm font-bold px-1">&times;</button>
+        </div>
+
+        <!-- Install App Button (Shown automatically when Chrome triggers beforeinstallprompt) -->
+        <button type="button" id="header-install-btn" onclick="app.triggerPwaInstall()" title="Install Trim on Track App"
+          class="hidden px-2.5 py-2 rounded-xl bg-periwinkle-500 hover:bg-periwinkle-600 text-white text-xs font-extrabold shadow-2xs transition items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="hidden sm:inline">Install</span>
+        </button>
+
+        <!-- Settings Gear Button -->
+        <button type="button" onclick="app.openUserSettingsModal()" title="Barn Settings, Install & Backup" aria-label="Barn Settings"
+          class="p-2 rounded-xl bg-white hover:bg-lilac-100 text-lilac-700 border border-lilac-200 shadow-2xs transition">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toast-container" class="fixed bottom-20 right-4 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- =========================================================
+         VIEW 1: BARN OVERVIEW (5 KPI FILTER CARDS + CALENDAR + SORTED LIST)
+         ========================================================= -->
+    <section id="view-overview" class="space-y-4">
+
+      <!-- Overview Header & 5 Compact KPI Filter Cards -->
+      <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-lilac-200/90 p-3.5 sm:p-5 shadow-card space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <h2 id="barn-overview-heading" class="text-lg sm:text-2xl font-extrabold text-lilac-900 tracking-tight truncate">
+              Jennifer's Barn Overview
+            </h2>
+            <button type="button" onclick="app.openUserSettingsModal()" title="Edit Owner Name"
+              class="p-1.5 rounded-lg text-lilac-500 hover:text-lilac-800 hover:bg-lilac-100 transition shrink-0" aria-label="Edit barn owner name">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" onclick="app.openHorseModal()"
+            class="px-3.5 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-extrabold shadow-2xs transition shrink-0">
+            + Add Horse
+          </button>
+        </div>
+
+        <!-- 5 Compact KPI Cards: 1) All Horses, 2) On Track, 3) Due Soon, 4) Overdue, 5) Stables -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <!-- 1. All Horses -->
+          <button type="button" onclick="app.selectFilter('ALL')" id="kpi-card-ALL"
+            class="text-left p-2.5 rounded-2xl border transition-all bg-lilac-100/90 border-lilac-300 hover:border-lilac-500 flex flex-col justify-between gap-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-lilac-700 truncate">All Horses</span>
+              <span class="w-2 h-2 rounded-full bg-lilac-500 shrink-0"></span>
+            </div>
+            <span id="stat-total-horses" class="text-lg sm:text-xl font-extrabold text-lilac-900">0</span>
+          </button>
+
+          <!-- 2. On Track -->
+          <button type="button" onclick="app.selectFilter('ontrack')" id="kpi-card-ontrack"
+            class="text-left p-2.5 rounded-2xl border transition-all bg-emerald-50/80 border-emerald-200 hover:border-emerald-400 flex flex-col justify-between gap-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-800 truncate">On Track</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            </div>
+            <span id="stat-ontrack-horses" class="text-lg sm:text-xl font-extrabold text-emerald-900">0</span>
+          </button>
+
+          <!-- 3. Due Soon -->
+          <button type="button" onclick="app.selectFilter('duesoon')" id="kpi-card-duesoon"
+            class="text-left p-2.5 rounded-2xl border transition-all bg-amber-50/80 border-amber-200 hover:border-amber-400 flex flex-col justify-between gap-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-amber-800 truncate">Due Soon</span>
+              <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+            </div>
+            <span id="stat-duesoon-horses" class="text-lg sm:text-xl font-extrabold text-amber-900">0</span>
+          </button>
+
+          <!-- 4. Overdue -->
+          <button type="button" onclick="app.selectFilter('overdue')" id="kpi-card-overdue"
+            class="text-left p-2.5 rounded-2xl border transition-all bg-rose-50/80 border-rose-200 hover:border-rose-400 flex flex-col justify-between gap-0.5">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-rose-700 truncate">Overdue</span>
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+            </div>
+            <span id="stat-overdue-horses" class="text-lg sm:text-xl font-extrabold text-rose-900">0</span>
+          </button>
+
+          <!-- 5. Stables (Same soft lilac-indigo palette as All Horses, native <select> directly inside card) -->
+          <div id="kpi-card-STABLES"
+            class="col-span-2 sm:col-span-1 relative text-left p-2.5 rounded-2xl border transition-all bg-lilac-100/90 border-lilac-300 hover:border-lilac-500 flex flex-col justify-between gap-0.5">
+            <div class="flex items-center justify-between gap-1 pointer-events-none">
+              <span class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-lilac-700 truncate">
+                Stables (<span id="stat-total-stables">0</span>)
+              </span>
+              <span class="w-2 h-2 rounded-full bg-periwinkle-500 shrink-0"></span>
+            </div>
+            <div class="relative flex items-center">
+              <select id="stables-inline-select" aria-label="Filter by Stable" onchange="app.onInlineStableSelect(this.value)"
+                class="w-full appearance-none bg-transparent pr-5 py-0.5 text-sm sm:text-base font-extrabold text-lilac-900 focus:outline-none cursor-pointer truncate">
+                <option value="ALL">All Stables</option>
+              </select>
+              <svg class="w-4 h-4 text-lilac-700 pointer-events-none absolute right-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Filter Banner -->
+        <div id="active-filter-banner" class="hidden rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold">
+          <span id="active-filter-label" class="truncate">Showing filtered horses</span>
+          <button type="button" onclick="app.clearAllFilters()" class="underline font-extrabold hover:opacity-80 shrink-0">
+            Show All
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Calendar & Upcoming Due Schedule Strip (Front Page) -->
+      <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-lilac-200/90 p-3.5 sm:p-4 shadow-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-xl bg-lilac-100 text-lilac-700 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-lilac-900">Trim Schedule &amp; Calendar</h3>
+              <p id="overview-cal-subtitle" class="text-[11px] text-lilac-500">Tap any day to see due or completed trims</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="overview-cal-mode-strip" onclick="app.setOverviewCalendarMode('strip')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-lilac-500 text-white">
+              2-Week Strip
+            </button>
+            <button type="button" id="overview-cal-mode-month" onclick="app.setOverviewCalendarMode('month')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-lilac-100 text-lilac-700 hover:bg-lilac-200">
+              Month Grid
+            </button>
+            <button type="button" id="overview-cal-collapse-btn" onclick="app.toggleOverviewCalendar()"
+              class="px-2 py-1 rounded-lg text-[11px] font-bold text-lilac-600 hover:bg-lilac-100 transition">
+              Hide
+            </button>
+          </div>
+        </div>
+
+        <div id="overview-calendar-body" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Unified Sorted Horse Grid (Overdue -> Due Soon -> On Track with most recent trim LAST) -->
+      <div id="unified-horses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: HORSE DETAIL PROFILE & COMPACT BEFORE/AFTER TRIM HISTORY
+         ========================================================= -->
+    <section id="view-horse-detail" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button type="button" onclick="app.setView('overview')"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-lilac-50 text-lilac-700 font-bold text-xs sm:text-sm border border-lilac-200 shadow-2xs transition">
+          <span>&larr;</span> <span id="back-barn-name">Jennifer's</span> Barn
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="detail-compare-btn"
+            class="px-3 py-2 rounded-xl bg-periwinkle-100 hover:bg-periwinkle-200/70 text-lilac-800 font-bold text-xs sm:text-sm border border-periwinkle-200 transition">
+            Compare Trims
+          </button>
+          <button type="button" id="detail-edit-horse-btn"
+            class="px-3 py-2 rounded-xl bg-white hover:bg-lilac-50 text-lilac-700 font-bold text-xs sm:text-sm border border-lilac-200 transition">
+            Edit Horse
+          </button>
+          <button type="button" id="detail-add-trim-btn"
+            class="px-3.5 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white font-bold text-xs sm:text-sm shadow-2xs transition">
+            + Log Trim
+          </button>
+        </div>
+      </div>
+
+      <!-- Horse Profile Card (Includes Owner & Contact here, hidden on overview cards) -->
+      <div id="horse-detail-header" class="bg-white rounded-2xl border border-lilac-200 p-4 sm:p-6 shadow-card">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Trim History List -->
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-extrabold text-lilac-900">Trim History &amp; Hoof Photos</h3>
+          <span id="detail-trim-count-label" class="text-xs font-semibold text-lilac-600"></span>
+        </div>
+        <div id="trim-history-list" class="space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: SIDE-BY-SIDE TRIM COMPARISON
+         ========================================================= -->
+    <section id="view-compare" class="hidden space-y-4">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Compare Trims Side by Side</h2>
+        <p class="text-xs text-lilac-600">Compare any two trims (e.g., Trim 1 vs Trim 2, or Trim 1 vs Trim 4) side by side.</p>
+      </div>
+
+      <!-- Comparison Selectors Card -->
+      <div class="bg-white rounded-2xl border border-lilac-200 p-4 shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Horse</label>
+          <select id="compare-horse-select" onchange="app.onCompareHorseChange()"
+            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Left Trim (Baseline)</label>
+          <select id="compare-left-trim" onchange="app.renderComparison()"
+            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-lilac-900">
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Right Trim (Compare)</label>
+          <select id="compare-right-trim" onchange="app.renderComparison()"
+            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-lilac-900">
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stage</label>
+          <select id="compare-stage-filter" onchange="app.renderComparison()"
+            class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+            <option value="both">Both Before &amp; After</option>
+            <option value="after">After Trim Only</option>
+            <option value="before">Before Trim Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label>
+          <select id="compare-slot-filter" onchange="app.renderComparison()"
+            class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+            <option value="all">All 6 Photo Views</option>
+            <option value="hooves">4 Hooves Only (FL, FR, BL, BR)</option>
+            <option value="fl">Front Left (FL)</option>
+            <option value="fr">Front Right (FR)</option>
+            <option value="bl">Back Left (BL)</option>
+            <option value="br">Back Right (BR)</option>
+            <option value="leftSide">Left Side (Full Horse)</option>
+            <option value="rightSide">Right Side (Full Horse)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Comparison Output Container -->
+      <div id="compare-output-container">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: STATISTICS & TIMELINE ANALYTICS (MOBILE-SCALABLE)
+         ========================================================= -->
+    <section id="view-statistics" class="hidden space-y-3.5">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Statistics &amp; Analytics</h2>
+          <p class="text-xs text-lilac-600">Fast mobile overview across years of trims, breeds, owners &amp; notes.</p>
+        </div>
+        <button type="button" id="stats-toggle-filters-btn" onclick="app.toggleStatsFilterDrawer()"
+          class="px-3 py-2 rounded-xl bg-white hover:bg-lilac-50 text-lilac-800 border border-lilac-200 text-xs font-extrabold shadow-2xs flex items-center gap-1.5 shrink-0">
+          <svg class="w-3.5 h-3.5 text-lilac-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+          </svg>
+          <span id="stats-toggle-filters-label">Hide Filters</span>
+        </button>
+      </div>
+
+      <!-- Compact Active Filter Strip (Always visible when drawer is collapsed) -->
+      <div id="stats-collapsed-summary" class="hidden bg-white rounded-2xl border border-lilac-200 px-3.5 py-2.5 shadow-card flex items-center justify-between gap-2">
+        <span id="stats-active-summary-text" class="text-xs font-bold text-lilac-800 truncate">All trims</span>
+        <button type="button" onclick="app.toggleStatsFilterDrawer()" class="text-xs font-extrabold text-lilac-600 hover:text-lilac-900 underline shrink-0">
+          Edit Filters
+        </button>
+      </div>
+
+      <!-- Collapsible Filter Controls Card -->
+      <div id="stats-filters-drawer" class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-3">
+        <!-- Top Row: Date Range + Presets -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end pb-2.5 border-b border-lilac-100">
+          <div>
+            <label for="stats-start-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">From Date</label>
+            <input type="date" id="stats-start-date" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-lilac-900" />
+          </div>
+          <div>
+            <label for="stats-end-date" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">To Date</label>
+            <input type="date" id="stats-end-date" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-lilac-900" />
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="app.setStatsPresetRange(30)"
+              class="flex-1 px-2 py-2 rounded-xl bg-lilac-100 hover:bg-lilac-200 text-lilac-800 text-xs font-bold transition">
+              30d
+            </button>
+            <button type="button" onclick="app.setStatsPresetRange(365)"
+              class="flex-1 px-2 py-2 rounded-xl bg-lilac-100 hover:bg-lilac-200 text-lilac-800 text-xs font-bold transition">
+              1yr
+            </button>
+            <button type="button" onclick="app.setStatsPresetRange(730)"
+              class="flex-1 px-2 py-2 rounded-xl bg-lilac-100 hover:bg-lilac-200 text-lilac-800 text-xs font-bold transition">
+              2yrs
+            </button>
+            <button type="button" onclick="app.resetStatsFilters()"
+              class="flex-1 px-2 py-2 rounded-xl bg-periwinkle-50 hover:bg-periwinkle-100 text-lilac-800 border border-periwinkle-200 text-xs font-bold transition">
+              Reset
+            </button>
+          </div>
+        </div>
+
+        <!-- Row 2: Owner, Stable, Trim Status -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="stats-owner-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Owner</label>
+            <select id="stats-owner-select" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+              <option value="ALL">All Owners</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="stats-stable-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stable</label>
+            <select id="stats-stable-select" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+              <option value="ALL">All Stables</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="stats-status-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Trim Status</label>
+            <select id="stats-status-select" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+              <option value="ALL">All Statuses</option>
+              <option value="ontime">On Time</option>
+              <option value="overdue">Overdue</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 3: Horse, Breed -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="stats-horse-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Horse</label>
+            <select id="stats-horse-select" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+              <option value="ALL">All Horses</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="stats-breed-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Breed</label>
+            <select id="stats-breed-select" onchange="app.renderStatistics()"
+              class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
+              <option value="ALL">All Breeds</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 4: Sex Multi-Select Pill Toggle Buttons -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700">Sex (Tap to Multi-Select)</span>
+            <button type="button" id="stats-sex-reset-btn" onclick="app.clearStatsSexFilter()"
+              class="hidden text-[11px] font-extrabold text-lilac-600 hover:text-lilac-900 underline">
+              Show All Sexes
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="stats-sex-btn-Mare" onclick="app.toggleStatsSex('Mare')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-lilac-50 text-lilac-800 border-lilac-200 hover:border-lilac-400">
+              <span class="sex-check hidden text-white font-extrabold">&#10003;</span>
+              <span>Mare</span>
+            </button>
+            <button type="button" id="stats-sex-btn-Gelding" onclick="app.toggleStatsSex('Gelding')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-lilac-50 text-lilac-800 border-lilac-200 hover:border-lilac-400">
+              <span class="sex-check hidden text-white font-extrabold">&#10003;</span>
+              <span>Gelding</span>
+            </button>
+            <button type="button" id="stats-sex-btn-Stallion" onclick="app.toggleStatsSex('Stallion')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-lilac-50 text-lilac-800 border-lilac-200 hover:border-lilac-400">
+              <span class="sex-check hidden text-white font-extrabold">&#10003;</span>
+              <span>Stallion</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Row: Keyword Search Box -->
+        <div class="space-y-1 pt-2 border-t border-lilac-100">
+          <label for="stats-keyword-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700">
+            Keyword Search (Horse Notes, Trim Notes &amp; Photo Captions)
+          </label>
+          <div class="relative">
+            <input type="text" id="stats-keyword-input" oninput="app.renderStatistics()"
+              placeholder="e.g., high-low, club foot, frog, flare, sole..."
+              class="w-full pl-9 pr-8 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-medium text-lilac-900" />
+            <svg class="w-4 h-4 text-lilac-400 absolute left-3 top-2.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <button type="button" id="stats-clear-keyword-btn" onclick="app.clearStatsKeyword()"
+              class="hidden absolute right-2.5 top-2 text-lilac-400 hover:text-lilac-800 font-bold text-sm">&times;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact 3-Column KPI Strip -->
+      <div class="grid grid-cols-3 gap-2">
+        <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-600 block">Trims</span>
+          <p id="stats-kpi-trims" class="text-lg sm:text-2xl font-extrabold text-lilac-900 mt-0.5">0</p>
+          <span id="stats-date-range-badge" class="text-[10px] font-bold text-lilac-500 block truncate">All dates</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-600 block">Horses</span>
+          <p id="stats-kpi-entities" class="text-lg sm:text-2xl font-extrabold text-lilac-900 mt-0.5">0</p>
+          <p id="stats-kpi-subentities" class="text-[10px] font-semibold text-lilac-500 truncate">0 stables</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 block">Overdue</span>
+          <p id="stats-kpi-overdue" class="text-lg sm:text-2xl font-extrabold text-rose-800 mt-0.5">0</p>
+          <p id="stats-kpi-overdue-avg" class="text-[10px] font-semibold text-lilac-500 truncate">Within cycle</p>
+        </div>
+      </div>
+
+      <!-- Matched Horses Quick-Jump Strip (Tap a horse pill to isolate its trims) -->
+      <div id="stats-horse-chips-bar" class="hidden bg-white rounded-2xl border border-lilac-200 p-3 shadow-card space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-600">Matched Horses (Tap to Filter)</span>
+          <button type="button" id="stats-clear-chip-horse-btn" onclick="app.selectStatsQuickHorse('ALL')"
+            class="hidden text-[11px] font-extrabold text-lilac-600 underline">Show All</button>
+        </div>
+        <div id="stats-horse-chips-list" class="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto"></div>
+      </div>
+
+      <!-- Results Display Card with 3-Mode Density Switcher -->
+      <div class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 id="stats-results-heading" class="text-sm sm:text-base font-extrabold text-lilac-900">Monthly Summary</h3>
+            <p id="stats-results-sub" class="text-[11px] text-lilac-500">Grouped by month for fast mobile scanning</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <!-- Sort Direction Toggle (Shown when Compact mode is active) -->
+            <button type="button" id="stats-compact-sort-btn" onclick="app.toggleStatsCompactSort()"
+              class="hidden px-2.5 py-1.5 rounded-xl bg-periwinkle-50 hover:bg-periwinkle-100 text-lilac-800 border border-periwinkle-200 text-[11px] font-extrabold transition items-center gap-1">
+              <span id="stats-compact-sort-label">&darr; New &rarr; Old</span>
+            </button>
+
+            <!-- 3-Mode Density Switcher: Summary | Compact | Timeline -->
+            <div class="inline-flex p-1 rounded-xl bg-lilac-100 border border-lilac-200">
+              <button type="button" id="stats-mode-summary" onclick="app.setStatsViewMode('summary')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-white text-lilac-900 shadow-2xs">
+                Summary
+              </button>
+              <button type="button" id="stats-mode-compact" onclick="app.setStatsViewMode('compact')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition text-lilac-700 hover:text-lilac-900">
+                Compact
+              </button>
+              <button type="button" id="stats-mode-timeline" onclick="app.setStatsViewMode('timeline')"
+                class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition text-lilac-700 hover:text-lilac-900">
+                Timeline
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="stats-timeline-graph">
+          <!-- Populated by JS based on Summary / Compact / Timeline mode -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       STICKY BOTTOM NAVIGATION BAR (ORDER: OVERVIEW, ADD HORSE, COMPARE, STATISTICS)
+       ========================================================= -->
+  <nav aria-label="Primary Bottom Navigation" style="padding-bottom: max(0.375rem, env(safe-area-inset-bottom));"
+    class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-lilac-200/90 shadow-[0_-4px_20px_-4px_rgba(31,29,54,0.08)]">
+    <div class="max-w-3xl mx-auto px-2 sm:px-6 pt-1.5 grid grid-cols-4 gap-1.5">
+      <!-- 1. Overview (Barn Icon) -->
+      <button type="button" onclick="app.setView('overview')" id="bnav-overview"
+        class="min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-800 bg-lilac-100/90 font-extrabold transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/>
+        </svg>
+        <span class="text-[11px] leading-tight truncate">Overview</span>
+      </button>
+
+      <!-- 2. Add Horse -->
+      <button type="button" onclick="app.openHorseModal()" id="bnav-add-horse"
+        class="min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-600 hover:bg-lilac-50 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"/><path d="M12 8v8"/><path d="M8 12h8"/>
+        </svg>
+        <span class="text-[11px] leading-tight truncate">Add Horse</span>
+      </button>
+
+      <!-- 3. Compare -->
+      <button type="button" onclick="app.setView('compare')" id="bnav-compare"
+        class="min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-600 hover:bg-lilac-50 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>
+        </svg>
+        <span class="text-[11px] leading-tight truncate">Compare</span>
+      </button>
+
+      <!-- 4. Statistics -->
+      <button type="button" onclick="app.setView('statistics')" id="bnav-statistics"
+        class="min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-600 hover:bg-lilac-50 font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20v-4"/>
+        </svg>
+        <span class="text-[11px] leading-tight truncate">Statistics</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MODAL 1: ADD / EDIT HORSE (INCLUDES OWNER & CONTACT)
+       ========================================================= -->
+  <div id="modal-horse" class="fixed inset-0 z-40 hidden bg-lilac-900/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-lilac-200 shadow-xl w-full max-w-md p-5 sm:p-6 space-y-4 my-8">
+      <div class="flex items-center justify-between border-b border-lilac-100 pb-3">
+        <h3 id="modal-horse-title" class="text-lg font-extrabold text-lilac-900">Add New Horse</h3>
+        <button type="button" onclick="app.closeModal('modal-horse')" class="w-8 h-8 rounded-lg hover:bg-lilac-100 text-lilac-600 font-bold">&times;</button>
+      </div>
+      <form id="form-horse" onsubmit="app.saveHorse(event)" class="space-y-3.5">
+        <input type="hidden" id="horse-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Horse Name *</label>
+            <input type="text" id="horse-name" required placeholder="e.g., Willow"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Stable / Barn *</label>
+            <input type="text" id="horse-stable" list="stable-suggestions" required placeholder="e.g., Degaya"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+            <datalist id="stable-suggestions"></datalist>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Owner</label>
+            <input type="text" id="horse-owner" placeholder="e.g., Sarah Miller"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Contact (Phone / Email)</label>
+            <input type="text" id="horse-contact" placeholder="e.g., +1 555-0142"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Age (Years) *</label>
+            <input type="number" id="horse-age" min="0" max="45" step="1" required placeholder="e.g., 8"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Sex *</label>
+            <select id="horse-sex" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium">
+              <option value="Mare">Mare</option>
+              <option value="Gelding">Gelding</option>
+              <option value="Stallion">Stallion</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Breed *</label>
+            <input type="text" id="horse-breed" required placeholder="e.g., Welsh Cob"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Trim Cycle (Weeks) *</label>
+            <select id="horse-cycle-weeks" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-bold text-lilac-900">
+              <option value="2">Every 2 weeks</option>
+              <option value="3">Every 3 weeks</option>
+              <option value="4">Every 4 weeks</option>
+              <option value="5">Every 5 weeks</option>
+              <option value="6" selected>Every 6 weeks</option>
+              <option value="7">Every 7 weeks</option>
+              <option value="8">Every 8 weeks</option>
+              <option value="10">Every 10 weeks</option>
+              <option value="12">Every 12 weeks</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Hoof &amp; Trimming Notes</label>
+          <textarea id="horse-notes" rows="2" placeholder="e.g., Barefoot on all 4, watch high-low or club foot balance..."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2">
+          <button type="button" onclick="app.closeModal('modal-horse')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-lilac-700 hover:bg-lilac-100 transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-lilac-500 hover:bg-lilac-600 text-white shadow-sm transition">
+            Save Horse
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: ADD / EDIT TRIM (2x2 HOOVES + LEFT/RIGHT SIDE UNDERNEATH)
+       ========================================================= -->
+  <div id="modal-trim" class="fixed inset-0 z-40 hidden bg-lilac-900/40 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-lilac-200 shadow-2xl w-full max-w-3xl p-4 sm:p-6 space-y-4 my-6 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-lilac-100 pb-3">
+        <div>
+          <h3 id="modal-trim-title" class="text-lg font-extrabold text-lilac-900">Log Hoof Trim</h3>
+          <p id="modal-trim-subtitle" class="text-xs text-lilac-600 font-medium"></p>
+        </div>
+        <button type="button" onclick="app.closeModal('modal-trim')" class="w-8 h-8 rounded-lg hover:bg-lilac-100 text-lilac-600 font-bold">&times;</button>
+      </div>
+
+      <form id="form-trim" onsubmit="app.saveTrim(event)" class="space-y-4">
+        <input type="hidden" id="trim-id" />
+        <input type="hidden" id="trim-horse-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Trim Date *</label>
+            <input type="date" id="trim-date" required
+              class="w-full px-3.5 py-2 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Hooves Trimmed</label>
+            <select id="trim-hoof-scope"
+              class="w-full px-3.5 py-2 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium">
+              <option value="All 4 Hooves">All 4 Hooves</option>
+              <option value="Front Pair (FL & FR)">Front Pair (FL &amp; FR)</option>
+              <option value="Hind Pair (BL & BR)">Hind Pair (BL &amp; BR)</option>
+              <option value="Front Left (FL)">Front Left (FL)</option>
+              <option value="Front Right (FR)">Front Right (FR)</option>
+              <option value="Back Left (BL)">Back Left (BL)</option>
+              <option value="Back Right (BR)">Back Right (BR)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Trim Notes &amp; Observations</label>
+          <textarea id="trim-notes" rows="2" placeholder="Write notes on toe length, heel balance, frog health, high-low, club foot, etc..."
+            class="w-full px-3.5 py-2 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm"></textarea>
+        </div>
+
+        <!-- Stage Switcher Tabs -->
+        <div class="border-t border-lilac-100 pt-3 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex p-1 rounded-xl bg-lilac-100 border border-lilac-200">
+              <button type="button" id="tab-stage-before" onclick="app.switchTrimPhotoStage('before')"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-lilac-900 shadow-2xs">
+                Before Trim (<span id="count-before-photos">0</span>/6)
+              </button>
+              <button type="button" id="tab-stage-after" onclick="app.switchTrimPhotoStage('after')"
+                class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-lilac-700 hover:text-lilac-900">
+                After Trim (<span id="count-after-photos">0</span>/6)
+              </button>
+            </div>
+            <span class="text-[11px] text-lilac-500 font-medium">All photo boxes are optional</span>
+          </div>
+
+          <!-- 2x2 Hooves + 2 Full-Horse Side Boxes Underneath -->
+          <div id="trim-photo-slots-editor" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-lilac-100">
+          <button type="button" onclick="app.closeModal('modal-trim')"
+            class="px-4 py-2.5 rounded-xl text-sm font-semibold text-lilac-700 hover:bg-lilac-100 transition">
+            Cancel
+          </button>
+          <button type="submit"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-lilac-500 hover:bg-lilac-600 text-white shadow-sm transition">
+            Save Trim Record
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 3: USER / BARN SETTINGS, PWA INSTALL & JSON BACKUP
+       ========================================================= -->
+  <div id="modal-settings" class="fixed inset-0 z-40 hidden bg-lilac-900/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl border border-lilac-200 shadow-xl w-full max-w-md p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-lilac-100 pb-3">
+        <h3 class="text-lg font-extrabold text-lilac-900">Barn Settings, App Install &amp; Backup</h3>
+        <button type="button" onclick="app.closeModal('modal-settings')" class="w-8 h-8 rounded-lg hover:bg-lilac-100 text-lilac-600 font-bold">&times;</button>
+      </div>
+
+      <form onsubmit="app.saveUserSettings(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Your Name (for Barn Overview Header)</label>
+          <input type="text" id="settings-username" required placeholder="e.g., Jennifer"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-bold text-lilac-900" />
+          <p class="text-[11px] text-lilac-500 mt-1">Displays as "<span id="preview-barn-title">Jennifer's Barn Overview</span>"</p>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-4 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-bold shadow-2xs transition">
+            Update Name
+          </button>
+        </div>
+      </form>
+
+      <!-- Chrome App Install & GitHub icon.png Section -->
+      <div class="border-t border-lilac-100 pt-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700">Install as Standalone App (Chrome)</span>
+          <button type="button" id="settings-install-btn" onclick="app.triggerPwaInstall()"
+            class="px-3 py-1.5 rounded-xl bg-periwinkle-500 hover:bg-periwinkle-600 text-white text-xs font-extrabold shadow-2xs transition">
+            Install App
+          </button>
+        </div>
+        <div class="bg-lilac-50/90 border border-lilac-200 rounded-xl p-3 text-[11px] text-lilac-800 space-y-1.5 leading-relaxed">
+          <p><strong>1. App Logo (`icon.png`):</strong> Upload your square logo file named <code class="px-1 py-0.5 rounded bg-white border border-lilac-200 font-mono">icon.png</code> to the exact same GitHub folder as <code class="px-1 py-0.5 rounded bg-white border border-lilac-200 font-mono">index.html</code>.</p>
+          <p><strong>2. Chrome Standalone Install:</strong> Open your GitHub Pages link in Chrome, tap <strong>Install App</strong> above (or Chrome menu <strong>&vellip; &rarr; Install app / Add to Home screen &rarr; Install</strong>). For guaranteed standalone mode across all Android/Chrome versions, you can also download the companion PWA files below into your GitHub repo:</p>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="app.downloadCompanionManifest()"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-lilac-100 text-lilac-800 border border-lilac-200 font-bold">
+              Download manifest.json
+            </button>
+            <button type="button" onclick="app.downloadCompanionSW()"
+              class="px-2.5 py-1 rounded-lg bg-white hover:bg-lilac-100 text-lilac-800 border border-lilac-200 font-bold">
+              Download sw.js
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t border-lilac-100 pt-3.5 space-y-2.5">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700 block">Backup &amp; Sample Data</span>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="app.exportData()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200 transition">
+            Download JSON Backup
+          </button>
+          <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200 transition cursor-pointer">
+            Restore JSON Backup
+            <input type="file" accept=".json" class="hidden" onchange="app.importData(event)" />
+          </label>
+          <button type="button" onclick="app.confirmResetSampleData()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-periwinkle-50 hover:bg-periwinkle-100 text-lilac-800 border border-periwinkle-200 transition">
+            Reload Sample Horses
+          </button>
+          <button type="button" onclick="app.confirmClearAllData()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            Clear All Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 4: NATURAL-DIMENSION / SCREEN-FIT PHOTO LIGHTBOX
+       ========================================================= -->
+  <div id="modal-lightbox" onclick="app.closeModal('modal-lightbox')" class="fixed inset-0 z-50 hidden bg-lilac-950/85 backdrop-blur-xs flex items-center justify-center p-3">
+    <div onclick="event.stopPropagation()" class="bg-white rounded-2xl border border-lilac-200 shadow-2xl overflow-hidden flex flex-col max-w-[95vw]">
+      <div class="flex items-center justify-between gap-3 px-4 py-2.5 border-b border-lilac-100 bg-lilac-50">
+        <h4 id="lightbox-title" class="text-xs sm:text-sm font-extrabold text-lilac-900 truncate">Hoof Photo</h4>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="lightbox-replace-btn" class="hidden px-2.5 py-1 rounded-lg bg-lilac-500 hover:bg-lilac-600 text-white text-[11px] font-bold">
+            Replace
+          </button>
+          <button type="button" id="lightbox-delete-btn" class="hidden px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white text-[11px] font-bold">
+            Delete
+          </button>
+          <button type="button" onclick="app.closeModal('modal-lightbox')" class="w-7 h-7 rounded-lg hover:bg-lilac-200 text-lilac-800 font-bold">&times;</button>
+        </div>
+      </div>
+      <!-- Displays image at screen size or natural size of picture, whichever is smaller -->
+      <div class="bg-lilac-950 flex items-center justify-center overflow-auto">
+        <img id="lightbox-img" src="" alt="Expanded hoof view"
+          style="max-width: 92vw; max-height: 76vh; width: auto; height: auto;"
+          class="block object-contain" />
+      </div>
+      <div id="lightbox-caption-bar" class="px-4 py-2.5 bg-white text-xs text-lilac-800 font-medium border-t border-lilac-100"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 5: CONFIRMATION DIALOG
+       ========================================================= -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden bg-lilac-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-lilac-200 shadow-xl max-w-sm w-full p-5 space-y-4">
+      <h4 id="confirm-title" class="text-base font-extrabold text-lilac-900">Confirm Action</h4>
+      <p id="confirm-message" class="text-sm text-lilac-700">Are you sure?</p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="app.closeModal('modal-confirm')" class="px-4 py-2 rounded-xl text-xs font-bold text-lilac-700 hover:bg-lilac-100">Cancel</button>
+        <button type="button" id="confirm-proceed-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white">Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Trim on Track — Barefoot Hoof Trim & Cycle Tracker
+     * Self-contained client application with reliable HTML5 Canvas sample generation,
+     * safe DOM rendering, inline Stables dropdown, front-page Calendar strip/grid,
+     * side-by-side Before/After photo grids, and mobile-scalable Statistics & Analytics.
+     */
+    const STORAGE_KEY = 'trim_on_track_v8';
+
+    const PHOTO_SLOTS = [
+      { key: 'fl', label: 'Front Left', short: 'FL', group: 'hoof', placeholder: 'e.g., FL sole & toe breakover' },
+      { key: 'fr', label: 'Front Right', short: 'FR', group: 'hoof', placeholder: 'e.g., FR lateral wall & heel' },
+      { key: 'bl', label: 'Back Left', short: 'BL', group: 'hoof', placeholder: 'e.g., BL frog & heel symmetry' },
+      { key: 'br', label: 'Back Right', short: 'BR', group: 'hoof', placeholder: 'e.g., BR sole concavity' },
+      { key: 'leftSide', label: 'Left Side', short: 'Left Side', group: 'side', placeholder: 'Full horse left profile stance' },
+      { key: 'rightSide', label: 'Right Side', short: 'Right Side', group: 'side', placeholder: 'Full horse right profile stance' }
+    ];
+
+    function createEmptyPhotoSet() {
+      const set = {};
+      PHOTO_SLOTS.forEach(s => {
+        set[s.key] = { img: '', desc: '' };
+      });
+      return set;
+    }
+
+    function daysAgoISO(days) {
+      const d = new Date();
+      d.setHours(12, 0, 0, 0);
+      d.setDate(d.getDate() - days);
+      return d.toISOString().split('T')[0];
+    }
+
+    /**
+     * Draw a rounded rectangle path safely on any browser Canvas context
+     */
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    /**
+     * HTML5 Canvas Generator for Barefoot Hoof Solar Views
+     */
+    function makeRealisticHoofCanvasURL(hoofLabel, stage, noteLine) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 340;
+        const ctx = canvas.getContext('2d');
+        const isAfter = stage === 'after';
+
+        const grad = ctx.createLinearGradient(0, 0, 0, 340);
+        grad.addColorStop(0, isAfter ? '#ECEAFA' : '#F4EFEA');
+        grad.addColorStop(1, isAfter ? '#D6D1F2' : '#E5DDD4');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 480, 340);
+
+        const cx = 240;
+        const cy = 182;
+
+        // Soft shadow
+        ctx.fillStyle = 'rgba(31, 29, 54, 0.09)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 4, 102, 112, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Heel bulbs
+        ctx.fillStyle = '#B8A89D';
+        ctx.strokeStyle = '#7A6C63';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(cx - 26, cy + 84, 26, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(cx + 26, cy + 84, 26, 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Outer hoof wall
+        const rxWall = isAfter ? 86 : 94;
+        const ryWall = isAfter ? 104 : 112;
+        ctx.fillStyle = isAfter ? '#5B526E' : '#7A6B5D';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rxWall, ryWall, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // White line
+        ctx.fillStyle = '#F7F2E4';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 2, rxWall - 11, ryWall - 12, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Solar concavity
+        ctx.fillStyle = isAfter ? '#EAE2D0' : '#D6C8B4';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 3, rxWall - 17, ryWall - 19, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bars
+        ctx.strokeStyle = '#9C8D7B';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx - 22, cy + 72);
+        ctx.lineTo(cx - 11, cy + 16);
+        ctx.moveTo(cx + 22, cy + 72);
+        ctx.lineTo(cx + 11, cy + 16);
+        ctx.stroke();
+
+        // V-shaped frog
+        ctx.fillStyle = isAfter ? '#8C7E78' : '#73655E';
+        ctx.strokeStyle = '#594D47';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 36);
+        ctx.lineTo(cx - 34, cy + 76);
+        ctx.quadraticCurveTo(cx - 16, cy + 68, cx, cy + 74);
+        ctx.quadraticCurveTo(cx + 16, cy + 68, cx + 34, cy + 76);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Central sulcus
+        ctx.strokeStyle = '#463C37';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 20);
+        ctx.lineTo(cx, cy + 72);
+        ctx.stroke();
+
+        // Top badges
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        drawRoundedRectPath(ctx, 14, 14, 154, 30, 8);
+        ctx.fill();
+        ctx.fillStyle = '#1F1D36';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(hoofLabel, 91, 34);
+
+        ctx.fillStyle = isAfter ? '#5B54A4' : '#9A8ED6';
+        drawRoundedRectPath(ctx, 334, 14, 132, 30, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText(isAfter ? 'AFTER TRIM' : 'BEFORE TRIM', 400, 34);
+
+        // Footer caption strip
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillRect(0, 304, 480, 36);
+        ctx.fillStyle = '#3D3776';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(noteLine, 240, 326);
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    /**
+     * HTML5 Canvas Generator for Full-Horse Side Profile Views
+     */
+    function makeRealisticHorseSideCanvasURL(sideLabel, stage, noteLine) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 300;
+        const ctx = canvas.getContext('2d');
+        const isAfter = stage === 'after';
+        const isRight = sideLabel === 'Right Side';
+
+        const sky = ctx.createLinearGradient(0, 0, 0, 225);
+        sky.addColorStop(0, '#EEF0FA');
+        sky.addColorStop(1, '#E3E0F7');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, 480, 225);
+
+        ctx.fillStyle = '#CFE0CE';
+        ctx.fillRect(0, 225, 480, 75);
+
+        ctx.strokeStyle = '#8FA38D';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(30, 242);
+        ctx.lineTo(450, 242);
+        ctx.stroke();
+
+        ctx.save();
+        if (isRight) {
+          ctx.translate(480, 0);
+          ctx.scale(-1, 1);
+        }
+
+        const coat = '#6B4E3D';
+        const darkCoat = '#573E30';
+        const mane = '#2C2019';
+
+        // Tail
+        ctx.fillStyle = mane;
+        ctx.beginPath();
+        ctx.moveTo(352, 128);
+        ctx.quadraticCurveTo(382, 144, 376, 206);
+        ctx.quadraticCurveTo(364, 188, 355, 156);
+        ctx.closePath();
+        ctx.fill();
+
+        // Hind legs
+        ctx.fillStyle = darkCoat;
+        ctx.fillRect(322, 158, 11, 80);
+        ctx.fillStyle = coat;
+        ctx.fillRect(340, 160, 12, 78);
+
+        // Front legs
+        ctx.fillStyle = darkCoat;
+        ctx.fillRect(172, 162, 10, 76);
+        ctx.fillStyle = coat;
+        ctx.fillRect(188, 163, 11, 75);
+
+        // Barefoot hooves
+        ctx.fillStyle = '#3A3330';
+        ctx.fillRect(169, 237, 15, 5);
+        ctx.fillRect(186, 237, 15, 5);
+        ctx.fillRect(320, 237, 15, 5);
+        ctx.fillRect(338, 237, 15, 5);
+
+        // Barrel
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.ellipse(262, 146, 94, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Neck
+        ctx.beginPath();
+        ctx.moveTo(174, 134);
+        ctx.lineTo(138, 76);
+        ctx.lineTo(160, 68);
+        ctx.lineTo(202, 126);
+        ctx.closePath();
+        ctx.fill();
+
+        // Mane
+        ctx.fillStyle = mane;
+        ctx.beginPath();
+        ctx.moveTo(140, 74);
+        ctx.lineTo(162, 65);
+        ctx.lineTo(196, 118);
+        ctx.lineTo(184, 122);
+        ctx.closePath();
+        ctx.fill();
+
+        // Head & ear
+        ctx.fillStyle = coat;
+        ctx.beginPath();
+        ctx.moveTo(138, 76);
+        ctx.lineTo(106, 102);
+        ctx.lineTo(116, 112);
+        ctx.lineTo(148, 94);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(142, 72);
+        ctx.lineTo(147, 56);
+        ctx.lineTo(153, 70);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+
+        // Badges
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        drawRoundedRectPath(ctx, 14, 14, 134, 30, 8);
+        ctx.fill();
+        ctx.fillStyle = '#1F1D36';
+        ctx.font = 'bold 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(sideLabel, 81, 34);
+
+        ctx.fillStyle = isAfter ? '#5B54A4' : '#9A8ED6';
+        drawRoundedRectPath(ctx, 334, 14, 132, 30, 8);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText(isAfter ? 'AFTER TRIM' : 'BEFORE TRIM', 400, 34);
+
+        // Footer caption
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillRect(0, 264, 480, 36);
+        ctx.fillStyle = '#3D3776';
+        ctx.font = '600 13px Inter, sans-serif';
+        ctx.fillText(noteLine, 240, 286);
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function buildDefaultState() {
+      const w1Before = createEmptyPhotoSet();
+      w1Before.fl = { img: makeRealisticHoofCanvasURL('Front Left', 'before', 'Dorsal toe flare prior to initial reset'), desc: 'Dorsal toe flare prior to initial reset' };
+      w1Before.fr = { img: makeRealisticHoofCanvasURL('Front Right', 'before', 'Slight lateral wall flare on FR'), desc: 'Slight lateral flare on FR' };
+
+      const w1After = createEmptyPhotoSet();
+      w1After.fl = { img: makeRealisticHoofCanvasURL('Front Left', 'after', 'Breakover backed up & beveled'), desc: 'Toe lever reduced cleanly' };
+      w1After.fr = { img: makeRealisticHoofCanvasURL('Front Right', 'after', 'Balanced heels & mustang roll'), desc: 'Lateral flare dressed evenly' };
+      w1After.leftSide = { img: makeRealisticHorseSideCanvasURL('Left Side', 'after', 'Trim 1 square stance — Left Side'), desc: 'Standing squarely after Trim 1' };
+
+      const w2Before = createEmptyPhotoSet();
+      w2Before.fl = { img: makeRealisticHoofCanvasURL('Front Left', 'before', '5 wks growth, minor toe wall lip'), desc: 'Even growth, minor toe lip' };
+      w2Before.fr = { img: makeRealisticHoofCanvasURL('Front Right', 'before', 'Healthy frog shedding cleanly'), desc: 'Strong frog, light lateral wear' };
+      w2Before.bl = { img: makeRealisticHoofCanvasURL('Back Left', 'before', 'Symmetrical hind growth'), desc: 'Good hind heel height' };
+      w2Before.br = { img: makeRealisticHoofCanvasURL('Back Right', 'before', 'Tight white line all around'), desc: 'Tight white line, healthy sole' };
+      w2Before.leftSide = { img: makeRealisticHorseSideCanvasURL('Left Side', 'before', 'Pre-trim posture — Left Side'), desc: 'Relaxed posture before Trim 2' };
+      w2Before.rightSide = { img: makeRealisticHorseSideCanvasURL('Right Side', 'before', 'Pre-trim posture — Right Side'), desc: 'Balanced weight distribution' };
+
+      const w2After = createEmptyPhotoSet();
+      w2After.fl = { img: makeRealisticHoofCanvasURL('Front Left', 'after', 'Smooth mustang roll & concavity'), desc: 'Breakover set, sole untouched' };
+      w2After.fr = { img: makeRealisticHoofCanvasURL('Front Right', 'after', 'Balanced medial/lateral heels'), desc: 'Smooth perimeter bevel' };
+      w2After.bl = { img: makeRealisticHoofCanvasURL('Back Left', 'after', 'Passive sole & bars leveled'), desc: 'Clean hind heel alignment' };
+      w2After.br = { img: makeRealisticHoofCanvasURL('Back Right', 'after', 'Even landing confirmed at walk'), desc: 'Symmetrical hind finish' };
+      w2After.leftSide = { img: makeRealisticHorseSideCanvasURL('Left Side', 'after', 'Post-trim stance — Left Side'), desc: 'Improved limb alignment under body' };
+      w2After.rightSide = { img: makeRealisticHorseSideCanvasURL('Right Side', 'after', 'Post-trim stance — Right Side'), desc: 'Even square stance after Trim 2' };
+
+      return {
+        userName: 'Jennifer',
+        statusFilter: 'ALL',
+        stableFilter: 'ALL',
+        horses: [
+          {
+            id: 'h-willow',
+            name: 'Willow',
+            stable: 'Degaya',
+            owner: 'Sarah Miller',
+            contact: '+1 555-0142',
+            age: 8,
+            sex: 'Mare',
+            breed: 'Welsh Cob (Section D)',
+            trimCycleWeeks: 6,
+            notes: 'Barefoot year-round. Strong soles; watch slight lateral flare on front right during spring.',
+            trims: [
+              {
+                id: 't-w1',
+                date: daysAgoISO(54),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #1 baseline. Backed up toe breakover and balanced medial-lateral heel height.',
+                beforePhotos: w1Before,
+                afterPhotos: w1After
+              },
+              {
+                id: 't-w2',
+                date: daysAgoISO(12),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Great sole concavity developing. Minimal frog shedding needed; smooth mustang roll applied.',
+                beforePhotos: w2Before,
+                afterPhotos: w2After
+              }
+            ]
+          },
+          {
+            id: 'h-rowan',
+            name: 'Rowan',
+            stable: 'Willowcreek Farm',
+            owner: 'Mr. David Vance',
+            contact: 'dvance@willowcreek.example',
+            age: 11,
+            sex: 'Gelding',
+            breed: 'Irish Sport Horse',
+            trimCycleWeeks: 6,
+            notes: '6-week cycle. Slight high-low tendency monitored on front pair; works on sand and gravel.',
+            trims: [
+              {
+                id: 't-o1',
+                date: daysAgoISO(172),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #1 baseline. Shortened dorsal toe lever arm; mild high-low noted on FL/FR.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              },
+              {
+                id: 't-o2',
+                date: daysAgoISO(130),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #2. Heel tubules standing upright nicely.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              },
+              {
+                id: 't-o3',
+                date: daysAgoISO(85),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #3. Frog widening, central sulcus healthy and dry.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              },
+              {
+                id: 't-o4',
+                date: daysAgoISO(41),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #4. Symmetrical wear across all four hooves; high-low much improved.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              }
+            ]
+          },
+          {
+            id: 'h-juniper',
+            name: 'Juniper',
+            stable: 'Willowcreek Farm',
+            owner: 'Mr. David Vance',
+            contact: 'dvance@willowcreek.example',
+            age: 6,
+            sex: 'Mare',
+            breed: 'Connemara',
+            trimCycleWeeks: 5,
+            notes: 'Fast hoof wall growth; kept on a 5-week trim cycle. Right front leans slightly club foot.',
+            trims: [
+              {
+                id: 't-c1',
+                date: daysAgoISO(82),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #1. Compact feet, mild club foot angle on FR monitored, beveled walls cleanly.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              },
+              {
+                id: 't-c2',
+                date: daysAgoISO(40),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #2. Club foot heel lowered gently to encourage palmar ground parallel alignment.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              }
+            ]
+          },
+          {
+            id: 'h-freja',
+            name: 'Freja',
+            stable: 'Degaya',
+            owner: 'Elena Lindqvist',
+            contact: '+1 555-0198',
+            age: 14,
+            sex: 'Mare',
+            breed: 'Quarter Horse',
+            trimCycleWeeks: 6,
+            notes: 'Steady barefoot trail horse. Very hard soles.',
+            trims: [
+              {
+                id: 't-a1',
+                date: daysAgoISO(24),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #1. Balanced quarters and cleaned bars.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              }
+            ]
+          },
+          {
+            id: 'h-apollo',
+            name: 'Apollo',
+            stable: 'Meadowbrook',
+            owner: 'Claire Beaumont',
+            contact: 'claire@meadowbrook.example',
+            age: 9,
+            sex: 'Stallion',
+            breed: 'Andalusian',
+            trimCycleWeeks: 4,
+            notes: '4-week maintenance schedule for balanced breakover.',
+            trims: [
+              {
+                id: 't-ap1',
+                date: daysAgoISO(12),
+                hoofScope: 'All 4 Hooves',
+                notes: 'Trim #1. Clean heel alignment and smooth perimeter roll.',
+                beforePhotos: createEmptyPhotoSet(),
+                afterPhotos: createEmptyPhotoSet()
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    const app = {
+      state: null,
+      activeHorseId: null,
+      activePhotoStage: 'before',
+      deferredInstallPrompt: null,
+      overviewCalExpanded: true,
+      overviewCalMode: 'strip',
+      overviewCalMonthOffset: 0,
+      overviewCalSelectedDate: null,
+      statsSelectedSexes: [],
+      statsViewMode: 'summary',
+      statsCompactSort: 'newest',
+      statsFiltersExpanded: true,
+      expandedStatsMonths: {},
+      draftTrim: {
+        beforePhotos: createEmptyPhotoSet(),
+        afterPhotos: createEmptyPhotoSet()
+      },
+
+      init() {
+        this.loadState();
+        this.setupPWA();
+        this.updateUserHeaderUI();
+        this.bindDirectSlotUploader();
+        const usernameInput = document.getElementById('settings-username');
+        if (usernameInput) {
+          usernameInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim() || 'Jennifer';
+            document.getElementById('preview-barn-title').textContent = `${val}'s Barn Overview`;
+          });
+        }
+        this.setView('overview');
+      },
+
+      setupPWA() {
+        try {
+          const baseUrl = window.location.href.split('#')[0].split('?')[0];
+          const manifestObj = {
+            name: 'Trim on Track — Barefoot Hoof Trim Tracker',
+            short_name: 'Trim on Track',
+            description: 'Barefoot hoof trim tracker, cycle alerts, photo comparison & statistics.',
+            start_url: baseUrl,
+            scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1),
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#F4F3FC',
+            theme_color: '#5B54A4',
+            icons: [
+              { src: 'icon.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+              { src: 'icon.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
+          const linkEl = document.getElementById('pwa-manifest-link');
+          if (linkEl) linkEl.setAttribute('href', manifestUrl);
+        } catch (e) {
+          // Ignore manifest blob error on restricted origins
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredInstallPrompt = e;
+          const headerBtn = document.getElementById('header-install-btn');
+          if (headerBtn) {
+            headerBtn.classList.remove('hidden');
+            headerBtn.classList.add('inline-flex');
+          }
+        });
+
+        window.addEventListener('appinstalled', () => {
+          this.deferredInstallPrompt = null;
+          const headerBtn = document.getElementById('header-install-btn');
+          if (headerBtn) headerBtn.classList.add('hidden');
+          this.showToast('Trim on Track installed on your device!');
+        });
+
+        // Also register an inline blob Service Worker when hosted over HTTPS or localhost
+        // so mobile browsers treat the app as an installable PWA even without a separate sw.js file.
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          try {
+            const inlineSW = `
+              const CACHE = 'trim-on-track-inline-v1';
+              self.addEventListener('install', (e) => {
+                e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./']).catch(() => {})));
+                self.skipWaiting();
+              });
+              self.addEventListener('activate', (e) => {
+                e.waitUntil(self.clients.claim());
+              });
+              self.addEventListener('fetch', (e) => {
+                if (e.request.method !== 'GET') return;
+                e.respondWith(
+                  caches.match(e.request).then((cached) => cached || fetch(e.request).catch(() => cached))
+                );
+              });
+            `;
+            const swBlob = new Blob([inlineSW], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(swBlob);
+            navigator.serviceWorker.register(swUrl).catch(() => {});
+          } catch (err) {
+            // Fallback silently if blob SW is restricted by host
+          }
+        }
+      },
+      /**
+       * Normalizes state or backup JSON across older versions and renamed fields
+       * (e.g., barn -> stable, cycleWeeks -> trimCycleWeeks, trims array aliases,
+       * photo slot aliases, and caption/notes aliases).
+       */
+      normalizeImportedState(rawInput) {
+        let root = rawInput;
+        if (Array.isArray(rawInput)) {
+          root = { horses: rawInput };
+        } else if (rawInput && typeof rawInput === 'object') {
+          if (!Array.isArray(rawInput.horses)) {
+            if (Array.isArray(rawInput.data?.horses)) root = rawInput.data;
+            else if (Array.isArray(rawInput.records)) root = { ...rawInput, horses: rawInput.records };
+            else if (Array.isArray(rawInput.barnHorses)) root = { ...rawInput, horses: rawInput.barnHorses };
+          }
+        }
+
+        if (!root || !Array.isArray(root.horses)) {
+          throw new Error('No horse records found in backup file');
+        }
+
+        const pickFirstString = (obj, keys, fallback = '') => {
+          if (!obj || typeof obj !== 'object') return fallback;
+          for (const k of keys) {
+            if (obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== '') {
+              return String(obj[k]).trim();
+            }
+          }
+          return fallback;
+        };
+
+        const pickFirstNumber = (obj, keys, fallback = 6) => {
+          if (!obj || typeof obj !== 'object') return fallback;
+          for (const k of keys) {
+            if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+              const num = Number(obj[k]);
+              if (!Number.isNaN(num)) return num;
+            }
+          }
+          return fallback;
+        };
+
+        const normalizeSlotKey = (rawKey) => {
+          const clean = String(rawKey || '').toLowerCase().replace(/[\s_-]/g, '');
+          const map = {
+            fl: 'fl', frontleft: 'fl', lf: 'fl', leftfront: 'fl',
+            fr: 'fr', frontright: 'fr', rf: 'fr', rightfront: 'fr',
+            bl: 'bl', backleft: 'bl', hindleft: 'bl', lh: 'bl', lefthind: 'bl',
+            br: 'br', backright: 'br', hindright: 'br', rh: 'br', righthind: 'br',
+            leftside: 'leftSide', left: 'leftSide', fullleft: 'leftSide', sideleft: 'leftSide',
+            rightside: 'rightSide', right: 'rightSide', fullright: 'rightSide', sideright: 'rightSide'
+          };
+          return map[clean] || null;
+        };
+
+        const normalizePhotoEntry = (rawEntry) => {
+          if (!rawEntry) return { img: '', desc: '' };
+          if (typeof rawEntry === 'string') {
+            return rawEntry.startsWith('data:image') || rawEntry.startsWith('http')
+              ? { img: rawEntry, desc: '' }
+              : { img: '', desc: rawEntry };
+          }
+          if (typeof rawEntry === 'object') {
+            const img = pickFirstString(rawEntry, ['img', 'image', 'dataUrl', 'src', 'photo', 'url'], '');
+            const desc = pickFirstString(rawEntry, ['desc', 'description', 'caption', 'notes', 'note', 'text'], '');
+            return { img, desc };
+          }
+          return { img: '', desc: '' };
+        };
+
+        const normalizePhotoSet = (rawSet) => {
+          const set = createEmptyPhotoSet();
+          if (!rawSet || typeof rawSet !== 'object') return set;
+
+          if (Array.isArray(rawSet)) {
+            rawSet.forEach((item, idx) => {
+              const slotFromObj = normalizeSlotKey(item?.slot || item?.key || item?.label || item?.position);
+              const fallbackKey = PHOTO_SLOTS[idx]?.key;
+              const targetKey = slotFromObj || fallbackKey;
+              if (targetKey) {
+                set[targetKey] = normalizePhotoEntry(item);
+              }
+            });
+            return set;
+          }
+
+          Object.entries(rawSet).forEach(([k, v]) => {
+            const targetKey = normalizeSlotKey(k);
+            if (targetKey) {
+              const normalized = normalizePhotoEntry(v);
+              if (normalized.img || normalized.desc) {
+                set[targetKey] = normalized;
+              }
+            }
+          });
+          return set;
+        };
+
+        const normalizeDateStr = (rawDate) => {
+          if (!rawDate) return new Date().toISOString().split('T')[0];
+          const s = String(rawDate).trim();
+          if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+          const parsed = new Date(s);
+          if (!Number.isNaN(parsed.getTime())) {
+            return parsed.toISOString().split('T')[0];
+          }
+          return new Date().toISOString().split('T')[0];
+        };
+
+        const normalizedHorses = root.horses.map((h, hIdx) => {
+          const horseObj = h && typeof h === 'object' ? h : {};
+          const rawTrims = Array.isArray(horseObj.trims)
+            ? horseObj.trims
+            : (Array.isArray(horseObj.trimHistory) ? horseObj.trimHistory : (Array.isArray(horseObj.logs) ? horseObj.logs : []));
+
+          const trims = rawTrims.map((t, tIdx) => {
+            const tObj = t && typeof t === 'object' ? t : {};
+            return {
+              id: pickFirstString(tObj, ['id', 'trimId'], `t-imp-${hIdx}-${tIdx}-${Date.now()}`),
+              date: normalizeDateStr(tObj.date || tObj.trimDate || tObj.createdAt),
+              hoofScope: pickFirstString(tObj, ['hoofScope', 'scope', 'hooves'], 'All 4 Hooves'),
+              notes: pickFirstString(tObj, ['notes', 'note', 'observations', 'comment', 'comments'], ''),
+              beforePhotos: normalizePhotoSet(tObj.beforePhotos || tObj.before || tObj.prePhotos),
+              afterPhotos: normalizePhotoSet(tObj.afterPhotos || tObj.after || tObj.postPhotos)
+            };
+          });
+
+          const rawSex = pickFirstString(horseObj, ['sex', 'gender'], 'Mare');
+          let sex = 'Mare';
+          if (/geld/i.test(rawSex)) sex = 'Gelding';
+          else if (/stall/i.test(rawSex)) sex = 'Stallion';
+          else if (/mare|filly/i.test(rawSex)) sex = 'Mare';
+
+          return {
+            id: pickFirstString(horseObj, ['id', 'horseId'], `h-imp-${hIdx}-${Date.now()}`),
+            name: pickFirstString(horseObj, ['name', 'horseName', 'title'], `Horse ${hIdx + 1}`),
+            stable: pickFirstString(horseObj, ['stable', 'barn', 'barnName', 'facility', 'yard', 'location'], 'Home Barn'),
+            owner: pickFirstString(horseObj, ['owner', 'ownerName', 'client'], ''),
+            contact: pickFirstString(horseObj, ['contact', 'phone', 'email', 'telephone', 'ownerContact'], ''),
+            age: pickFirstNumber(horseObj, ['age', 'years'], 0),
+            sex,
+            breed: pickFirstString(horseObj, ['breed', 'type'], 'Mixed'),
+            trimCycleWeeks: pickFirstNumber(horseObj, ['trimCycleWeeks', 'cycleWeeks', 'trimCycle', 'cycle', 'intervalWeeks'], 6),
+            notes: pickFirstString(horseObj, ['notes', 'note', 'hoofNotes', 'description'], ''),
+            trims
+          };
+        });
+
+        return {
+          userName: pickFirstString(root, ['userName', 'ownerName', 'barnOwner', 'user'], this.state?.userName || 'Jennifer'),
+          statusFilter: pickFirstString(root, ['statusFilter'], 'ALL'),
+          stableFilter: pickFirstString(root, ['stableFilter', 'barnFilter'], 'ALL'),
+          horses: normalizedHorses
+        };
+      },
+
+      loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.state = this.normalizeImportedState(parsed);
+          } else {
+            this.state = buildDefaultState();
+            this.saveState();
+          }
+        } catch (err) {
+          this.state = buildDefaultState();
+        }
+      },
+
+      saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state));
+        } catch (err) {
+          this.showToast('Storage nearly full! Consider exporting a JSON backup.');
+        }
+      },
+
+      updateUserHeaderUI() {
+        const name = (this.state.userName || 'Jennifer').trim();
+        document.getElementById('barn-overview-heading').textContent = `${name}'s Barn Overview`;
+        document.getElementById('back-barn-name').textContent = `${name}'s`;
+      },
+
+      openUserSettingsModal() {
+        const name = (this.state.userName || 'Jennifer').trim();
+        document.getElementById('settings-username').value = name;
+        document.getElementById('preview-barn-title').textContent = `${name}'s Barn Overview`;
+        this.openModal('modal-settings');
+      },
+
+      saveUserSettings(e) {
+        e.preventDefault();
+        const val = document.getElementById('settings-username').value.trim();
+        if (!val) return;
+        this.state.userName = val;
+        this.saveState();
+        this.updateUserHeaderUI();
+        this.closeModal('modal-settings');
+        this.showToast(`Updated to ${val}'s Barn Overview`);
+      },
+
+      /* ---------------------------------------------------------
+         NAVIGATION & BOTTOM BAR SYNC
+         --------------------------------------------------------- */
+      setView(viewName, horseId = null) {
+        ['overview', 'horse-detail', 'compare', 'statistics'].forEach(v => {
+          const el = document.getElementById(`view-${v}`);
+          if (el) el.classList.add('hidden');
+        });
+
+        const activeBtnCls = 'min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-800 bg-lilac-100/90 font-extrabold transition';
+        const idleBtnCls = 'min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-600 hover:bg-lilac-50 font-semibold transition';
+
+        const bOverview = document.getElementById('bnav-overview');
+        const bCompare = document.getElementById('bnav-compare');
+        const bStats = document.getElementById('bnav-statistics');
+        if (bOverview) bOverview.className = (viewName === 'overview' || viewName === 'detail') ? activeBtnCls : idleBtnCls;
+        if (bCompare) bCompare.className = viewName === 'compare' ? activeBtnCls : idleBtnCls;
+        if (bStats) bStats.className = viewName === 'statistics' ? activeBtnCls : idleBtnCls;
+
+        if (viewName === 'overview') {
+          document.getElementById('view-overview').classList.remove('hidden');
+          this.renderOverview();
+        } else if (viewName === 'detail') {
+          this.activeHorseId = horseId || this.activeHorseId;
+          document.getElementById('view-horse-detail').classList.remove('hidden');
+          this.renderHorseDetail(this.activeHorseId);
+        } else if (viewName === 'compare') {
+          document.getElementById('view-compare').classList.remove('hidden');
+          this.initComparisonView(horseId);
+        } else if (viewName === 'statistics') {
+          document.getElementById('view-statistics').classList.remove('hidden');
+          this.initStatisticsView();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      /* ---------------------------------------------------------
+         DATE & CYCLE CALCULATIONS
+         --------------------------------------------------------- */
+      getSortedTrims(horse) {
+        return [...(horse.trims || [])].sort((a, b) => new Date(a.date) - new Date(b.date));
+      },
+
+      formatElapsedWeeksDays(totalDays) {
+        if (totalDays < 0) return 'Scheduled ahead';
+        if (totalDays === 0) return 'Today (0 days)';
+        const weeks = Math.floor(totalDays / 7);
+        const days = totalDays % 7;
+        const wPart = weeks > 0 ? `${weeks} ${weeks === 1 ? 'week' : 'weeks'}` : '';
+        const dPart = days > 0 ? `${days} ${days === 1 ? 'day' : 'days'}` : '';
+        if (wPart && dPart) return `${wPart} ${dPart}`;
+        return wPart || dPart;
+      },
+
+      getHorseTrimMetrics(horse) {
+        const sorted = this.getSortedTrims(horse);
+        const trimCount = sorted.length;
+        const cycleWeeks = Number(horse.trimCycleWeeks) || 6;
+        const cycleDays = cycleWeeks * 7;
+
+        if (trimCount === 0) {
+          return {
+            trimCount: 0,
+            lastTrim: null,
+            daysSince: null,
+            elapsedLabel: 'No trims logged yet',
+            status: 'new',
+            statusLabel: 'No Trims',
+            daysRemaining: cycleDays,
+            nextDueDateISO: null
+          };
+        }
+
+        const lastTrim = sorted[trimCount - 1];
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+        const lastDate = new Date(lastTrim.date + 'T12:00:00');
+        const diffMs = today - lastDate;
+        const daysSince = Math.max(0, Math.round(diffMs / (1000 * 60 * 60 * 24)));
+        const elapsedLabel = this.formatElapsedWeeksDays(daysSince);
+
+        let status = 'ontrack';
+        let statusLabel = 'On Track';
+        const daysRemaining = cycleDays - daysSince;
+
+        const nextDueDateObj = new Date(lastDate.getTime());
+        nextDueDateObj.setDate(nextDueDateObj.getDate() + cycleDays);
+        const nextDueDateISO = nextDueDateObj.toISOString().split('T')[0];
+
+        if (daysSince > cycleDays) {
+          status = 'overdue';
+          const overBy = daysSince - cycleDays;
+          statusLabel = `Overdue (+${overBy}d)`;
+        } else if (daysRemaining <= 7) {
+          status = 'duesoon';
+          statusLabel = daysRemaining === 0 ? 'Due Today' : `Due in ${daysRemaining}d`;
+        }
+
+        return {
+          trimCount,
+          lastTrim,
+          daysSince,
+          elapsedLabel,
+          status,
+          statusLabel,
+          daysRemaining,
+          nextDueDateISO
+        };
+      },
+
+      formatPrettyDate(isoStr) {
+        if (!isoStr) return '';
+        const d = new Date(isoStr + 'T12:00:00');
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      },
+
+      /* ---------------------------------------------------------
+         VIEW 1: BARN OVERVIEW, KPI CARDS, INLINE STABLES & CALENDAR
+         --------------------------------------------------------- */
+      selectFilter(filterType) {
+        if (this.state.statusFilter === filterType && filterType !== 'ALL') {
+          this.state.statusFilter = 'ALL';
+        } else {
+          this.state.statusFilter = filterType;
+        }
+        this.saveState();
+        this.renderOverview();
+      },
+
+      onInlineStableSelect(stableVal) {
+        this.state.stableFilter = stableVal || 'ALL';
+        this.saveState();
+        this.renderOverview();
+      },
+
+      onQuickSearch() {
+        const input = document.getElementById('global-horse-search');
+        const clearBtn = document.getElementById('clear-search-btn');
+        if (input && clearBtn) {
+          clearBtn.classList.toggle('hidden', !input.value.trim());
+        }
+        this.renderOverview();
+      },
+
+      clearQuickSearch() {
+        const input = document.getElementById('global-horse-search');
+        const clearBtn = document.getElementById('clear-search-btn');
+        if (input) input.value = '';
+        if (clearBtn) clearBtn.classList.add('hidden');
+        this.renderOverview();
+      },
+
+      clearAllFilters() {
+        this.state.statusFilter = 'ALL';
+        this.state.stableFilter = 'ALL';
+        this.overviewCalSelectedDate = null;
+        document.getElementById('global-horse-search').value = '';
+        document.getElementById('clear-search-btn').classList.add('hidden');
+        this.saveState();
+        this.renderOverview();
+      },
+
+      toggleOverviewCalendar() {
+        this.overviewCalExpanded = !this.overviewCalExpanded;
+        const body = document.getElementById('overview-calendar-body');
+        const btn = document.getElementById('overview-cal-collapse-btn');
+        if (body) body.classList.toggle('hidden', !this.overviewCalExpanded);
+        if (btn) btn.textContent = this.overviewCalExpanded ? 'Hide' : 'Show';
+      },
+
+      setOverviewCalendarMode(mode) {
+        this.overviewCalMode = mode;
+        this.overviewCalExpanded = true;
+        const body = document.getElementById('overview-calendar-body');
+        const btn = document.getElementById('overview-cal-collapse-btn');
+        if (body) body.classList.remove('hidden');
+        if (btn) btn.textContent = 'Hide';
+
+        const stripBtn = document.getElementById('overview-cal-mode-strip');
+        const monthBtn = document.getElementById('overview-cal-mode-month');
+        if (stripBtn && monthBtn) {
+          if (mode === 'strip') {
+            stripBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-lilac-500 text-white';
+            monthBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-lilac-100 text-lilac-700 hover:bg-lilac-200';
+          } else {
+            monthBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-lilac-500 text-white';
+            stripBtn.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-lilac-100 text-lilac-700 hover:bg-lilac-200';
+          }
+        }
+        this.renderOverviewCalendar(this.state.horses.map(h => ({ horse: h, metrics: this.getHorseTrimMetrics(h) })));
+      },
+
+      shiftOverviewCalMonth(delta) {
+        this.overviewCalMonthOffset += delta;
+        this.renderOverviewCalendar(this.state.horses.map(h => ({ horse: h, metrics: this.getHorseTrimMetrics(h) })));
+      },
+
+      selectOverviewCalDate(dateISO) {
+        this.overviewCalSelectedDate = this.overviewCalSelectedDate === dateISO ? null : dateISO;
+        this.renderOverview();
+      },
+
+      renderOverviewCalendar(enriched) {
+        const container = document.getElementById('overview-calendar-body');
+        if (!container) return;
+
+        const today = new Date();
+        today.setHours(12, 0, 0, 0);
+        const todayISO = today.toISOString().split('T')[0];
+
+        // Map events by ISO date: { due: [...], done: [...] }
+        const eventsByDate = {};
+        const ensureDateBucket = (iso) => {
+          if (!eventsByDate[iso]) eventsByDate[iso] = { due: [], done: [] };
+        };
+
+        enriched.forEach(({ horse, metrics }) => {
+          (horse.trims || []).forEach((t, idx) => {
+            if (t.date) {
+              ensureDateBucket(t.date);
+              eventsByDate[t.date].done.push({ horse, trim: t, trimNum: idx + 1 });
+            }
+          });
+          if (metrics.nextDueDateISO) {
+            ensureDateBucket(metrics.nextDueDateISO);
+            eventsByDate[metrics.nextDueDateISO].due.push({ horse, metrics });
+          }
+        });
+
+        const selectedISO = this.overviewCalSelectedDate;
+
+        const renderDayAgenda = (iso) => {
+          if (!iso) return '';
+          const bucket = eventsByDate[iso] || { due: [], done: [] };
+          const dLabel = this.formatPrettyDate(iso);
+          if (bucket.due.length === 0 && bucket.done.length === 0) {
+            return `
+              <div class="rounded-xl bg-lilac-50/80 border border-lilac-200 px-3 py-2 flex items-center justify-between text-xs">
+                <span class="font-bold text-lilac-700">${dLabel}: No trims due or logged</span>
+                <button type="button" onclick="app.selectOverviewCalDate('${iso}')" class="text-lilac-500 font-extrabold hover:text-lilac-800">&times;</button>
+              </div>
+            `;
+          }
+          return `
+            <div class="rounded-xl bg-lilac-50/90 border border-lilac-300 p-2.5 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-lilac-900">${dLabel} Schedule (${bucket.due.length + bucket.done.length})</span>
+                <button type="button" onclick="app.selectOverviewCalDate('${iso}')" class="text-xs font-extrabold text-lilac-600 hover:text-lilac-900 px-1.5">Close &times;</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${bucket.due.map(({ horse, metrics }) => {
+                  const isOver = metrics.status === 'overdue';
+                  const pillCls = isOver
+                    ? 'bg-rose-100 text-rose-900 border-rose-300'
+                    : 'bg-amber-100 text-amber-900 border-amber-300';
+                  return `
+                    <button type="button" onclick="app.setView('detail', '${horse.id}')"
+                      class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold flex items-center gap-1.5 ${pillCls}">
+                      <span class="w-1.5 h-1.5 rounded-full ${isOver ? 'bg-rose-500' : 'bg-amber-500'}"></span>
+                      <span>${this.escapeHTML(horse.name)}</span>
+                      <span class="opacity-75">(${isOver ? 'Overdue' : 'Due'})</span>
+                    </button>
+                  `;
+                }).join('')}
+                ${bucket.done.map(({ horse, trimNum }) => `
+                  <button type="button" onclick="app.setView('detail', '${horse.id}')"
+                    class="px-2.5 py-1 rounded-lg border bg-emerald-50 text-emerald-900 border-emerald-200 text-[11px] font-extrabold flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    <span>${this.escapeHTML(horse.name)} #${trimNum}</span>
+                    <span class="opacity-75">(Trimmed)</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        };
+
+        if (this.overviewCalMode === 'strip') {
+          const days = [];
+          for (let offset = -1; offset <= 6; offset++) {
+            const d = new Date(today.getTime());
+            d.setDate(d.getDate() + offset);
+            const iso = d.toISOString().split('T')[0];
+            days.push({
+              iso,
+              dayName: d.toLocaleDateString(undefined, { weekday: 'short' }),
+              dayNum: d.getDate(),
+              isToday: iso === todayISO,
+              bucket: eventsByDate[iso] || { due: [], done: [] }
+            });
+          }
+
+          const renderStripBubble = (item, kind) => {
+            const safeName = this.escapeHTML(item.horse.name);
+            let bubbleStyle = 'bg-emerald-100 text-emerald-950 border-emerald-200';
+            let suffix = kind === 'done' ? `#${item.trimNum}` : '';
+            if (kind === 'due') {
+              const isOver = item.metrics.status === 'overdue';
+              bubbleStyle = isOver
+                ? 'bg-rose-100 text-rose-950 border-rose-200'
+                : 'bg-amber-100 text-amber-950 border-amber-200';
+              suffix = isOver ? '!' : '';
+            }
+
+            return `
+              <button type="button" onclick="event.stopPropagation(); app.setView('detail', '${item.horse.id}')"
+                title="${safeName} (${kind === 'done' ? `Trim #${item.trimNum}` : (item.metrics.status === 'overdue' ? 'Overdue' : 'Due')})"
+                class="w-full px-1.5 py-0.5 rounded-full border ${bubbleStyle} flex items-center gap-1 text-left transition hover:brightness-95 overflow-hidden">
+                <svg class="w-2.5 h-2.5 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3.2C7.4 3.2 4.6 7.4 4.8 12.6C5 16.6 7.1 19.7 9.4 20.4C10.3 20.7 11.1 20.1 12 20.1C12.9 20.1 13.7 20.7 14.6 20.4C16.9 19.7 19 16.6 19.2 12.6C19.4 7.4 16.6 3.2 12 3.2Z"/>
+                  <path d="M12 10.2L9.5 18.4C11.1 17.8 12.9 17.8 14.5 18.4L12 10.2Z" fill="currentColor" fill-opacity="0.28"/>
+                </svg>
+                <span class="text-[9px] font-extrabold leading-none truncate">${safeName}${suffix ? ` ${suffix}` : ''}</span>
+              </button>
+            `;
+          };
+
+          container.innerHTML = `
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1">
+              ${days.map(d => {
+                const isSelected = selectedISO === d.iso;
+                const combined = [
+                  ...d.bucket.due.map(x => ({ kind: 'due', item: x })),
+                  ...d.bucket.done.map(x => ({ kind: 'done', item: x }))
+                ];
+                const maxBubbles = 3;
+                const visibleBubbles = combined.slice(0, maxBubbles);
+                const extraCount = combined.length - visibleBubbles.length;
+
+                let cellStyle = 'bg-lilac-50/70 border-lilac-200/90 text-lilac-900 hover:border-lilac-400';
+                if (isSelected) {
+                  cellStyle = 'bg-lilac-100/95 border-lilac-500 ring-2 ring-lilac-400/50 text-lilac-950';
+                } else if (d.isToday) {
+                  cellStyle = 'bg-periwinkle-50/90 border-periwinkle-500 text-lilac-950';
+                }
+
+                return `
+                  <div onclick="app.selectOverviewCalDate('${d.iso}')"
+                    class="min-h-[92px] p-1.5 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-1 ${cellStyle}">
+                    <div class="flex items-center justify-between gap-0.5 px-0.5">
+                      <span class="text-[9px] font-extrabold uppercase ${d.isToday ? 'text-periwinkle-600' : 'text-lilac-500'}">${d.isToday ? 'Today' : d.dayName}</span>
+                      <span class="text-xs font-extrabold leading-none">${d.dayNum}</span>
+                    </div>
+                    <div class="flex-1 flex flex-col gap-0.5 justify-start">
+                      ${visibleBubbles.map(entry => renderStripBubble(entry.item, entry.kind)).join('')}
+                      ${extraCount > 0 ? `
+                        <span class="text-[9px] font-extrabold text-lilac-600 px-1 leading-tight">+${extraCount} more</span>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] font-semibold text-lilac-500 px-0.5">
+              <div class="flex items-center gap-2.5">
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span> Overdue</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span> Due</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Trimmed</span>
+              </div>
+              <span>Tap bubble or day</span>
+            </div>
+            ${renderDayAgenda(selectedISO)}
+          `;
+          return;
+        }
+
+        // Full Month Grid Mode
+        const targetMonthDate = new Date(today.getFullYear(), today.getMonth() + this.overviewCalMonthOffset, 1, 12, 0, 0);
+        const year = targetMonthDate.getFullYear();
+        const month = targetMonthDate.getMonth();
+        const monthTitle = targetMonthDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+        const firstWeekday = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+        const cells = [];
+        for (let i = 0; i < firstWeekday; i++) cells.push(null);
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dObj = new Date(year, month, day, 12, 0, 0);
+          const iso = dObj.toISOString().split('T')[0];
+          cells.push({
+            day,
+            iso,
+            isToday: iso === todayISO,
+            bucket: eventsByDate[iso] || { due: [], done: [] }
+          });
+        }
+
+        const renderMonthBubble = (item, kind) => {
+          const safeName = this.escapeHTML(item.horse.name);
+          let bubbleStyle = 'bg-emerald-100 text-emerald-950';
+          if (kind === 'due') {
+            const isOver = item.metrics.status === 'overdue';
+            bubbleStyle = isOver ? 'bg-rose-100 text-rose-950' : 'bg-amber-100 text-amber-950';
+          }
+          return `
+            <button type="button" onclick="event.stopPropagation(); app.setView('detail', '${item.horse.id}')"
+              title="${safeName}"
+              class="w-full px-1 py-0.5 rounded-full ${bubbleStyle} flex items-center gap-0.5 text-left overflow-hidden hover:brightness-95 transition">
+              <svg class="w-2 h-2 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3.2C7.4 3.2 4.6 7.4 4.8 12.6C5 16.6 7.1 19.7 9.4 20.4C10.3 20.7 11.1 20.1 12 20.1C12.9 20.1 13.7 20.7 14.6 20.4C16.9 19.7 19 16.6 19.2 12.6C19.4 7.4 16.6 3.2 12 3.2Z"/>
+              </svg>
+              <span class="text-[8px] sm:text-[9px] font-extrabold leading-none truncate">${safeName}</span>
+            </button>
+          `;
+        };
+
+        container.innerHTML = `
+          <div class="flex items-center justify-between bg-lilac-50 rounded-xl px-3 py-1.5 border border-lilac-200">
+            <button type="button" onclick="app.shiftOverviewCalMonth(-1)" class="px-2 py-0.5 rounded-lg hover:bg-lilac-200 text-lilac-800 font-extrabold text-xs">&larr;</button>
+            <span class="text-xs sm:text-sm font-extrabold text-lilac-900">${monthTitle}</span>
+            <button type="button" onclick="app.shiftOverviewCalMonth(1)" class="px-2 py-0.5 rounded-lg hover:bg-lilac-200 text-lilac-800 font-extrabold text-xs">&rarr;</button>
+          </div>
+          <div class="grid grid-cols-7 gap-0.5 sm:gap-1 text-center text-[9px] sm:text-[10px] font-extrabold uppercase text-lilac-500">
+            <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+          </div>
+          <div class="grid grid-cols-7 gap-0.5 sm:gap-1">
+            ${cells.map(c => {
+              if (!c) return `<div class="min-h-[58px] sm:min-h-[72px] rounded-lg bg-lilac-50/30"></div>`;
+              const isSelected = selectedISO === c.iso;
+              const combined = [
+                ...c.bucket.due.map(x => ({ kind: 'due', item: x })),
+                ...c.bucket.done.map(x => ({ kind: 'done', item: x }))
+              ];
+              const shown = combined.slice(0, 2);
+              const extra = combined.length - shown.length;
+
+              let cls = 'bg-white border-lilac-200/80 text-lilac-900 hover:border-lilac-400';
+              if (isSelected) {
+                cls = 'bg-lilac-100 border-lilac-500 ring-1 ring-lilac-400 text-lilac-950';
+              } else if (c.isToday) {
+                cls = 'bg-periwinkle-50 border-periwinkle-500 text-lilac-950';
+              }
+
+              return `
+                <div onclick="app.selectOverviewCalDate('${c.iso}')"
+                  class="min-h-[58px] sm:min-h-[72px] rounded-lg sm:rounded-xl border p-0.5 sm:p-1 flex flex-col justify-between gap-0.5 transition cursor-pointer ${cls}">
+                  <span class="text-[10px] font-extrabold leading-none px-0.5 ${c.isToday ? 'text-periwinkle-600' : ''}">${c.day}</span>
+                  <div class="flex flex-col gap-0.5">
+                    ${shown.map(entry => renderMonthBubble(entry.item, entry.kind)).join('')}
+                    ${extra > 0 ? `<span class="text-[8px] font-extrabold text-lilac-600 px-0.5 leading-none">+${extra}</span>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          ${renderDayAgenda(selectedISO)}
+        `;
+      },
+
+      renderOverview() {
+        const allHorses = this.state.horses || [];
+        const enriched = allHorses.map(h => ({ horse: h, metrics: this.getHorseTrimMetrics(h) }));
+
+        this.renderOverviewCalendar(enriched);
+
+        const totalCount = enriched.length;
+        const onTrackCount = enriched.filter(x => x.metrics.status === 'ontrack').length;
+        const dueSoonCount = enriched.filter(x => x.metrics.status === 'duesoon').length;
+        const overdueCount = enriched.filter(x => x.metrics.status === 'overdue').length;
+
+        // Build unique stables map with counts
+        const stableCounts = {};
+        enriched.forEach(({ horse }) => {
+          const st = (horse.stable || 'Home Barn').trim();
+          stableCounts[st] = (stableCounts[st] || 0) + 1;
+        });
+        const uniqueStables = Object.keys(stableCounts).sort((a, b) => a.localeCompare(b));
+
+        document.getElementById('stat-total-horses').textContent = totalCount;
+        document.getElementById('stat-ontrack-horses').textContent = onTrackCount;
+        document.getElementById('stat-duesoon-horses').textContent = dueSoonCount;
+        document.getElementById('stat-overdue-horses').textContent = overdueCount;
+        document.getElementById('stat-total-stables').textContent = uniqueStables.length;
+
+        // Populate inline Stables <select>
+        const stableSelect = document.getElementById('stables-inline-select');
+        if (stableSelect) {
+          if (this.state.stableFilter !== 'ALL' && !uniqueStables.includes(this.state.stableFilter)) {
+            this.state.stableFilter = 'ALL';
+          }
+          stableSelect.innerHTML = `<option value="ALL">All Stables</option>` +
+            uniqueStables.map(st => `<option value="${this.escapeHTML(st)}">${this.escapeHTML(st)} (${stableCounts[st]})</option>`).join('');
+          stableSelect.value = this.state.stableFilter || 'ALL';
+        }
+
+        // Highlight active KPI cards
+        ['ALL', 'ontrack', 'duesoon', 'overdue'].forEach(k => {
+          const card = document.getElementById(`kpi-card-${k}`);
+          if (card) {
+            if (this.state.statusFilter === k) {
+              card.classList.add('ring-2', 'ring-lilac-500', 'shadow-sm');
+            } else {
+              card.classList.remove('ring-2', 'ring-lilac-500', 'shadow-sm');
+            }
+          }
+        });
+
+        const stablesCard = document.getElementById('kpi-card-STABLES');
+        if (stablesCard) {
+          if (this.state.stableFilter !== 'ALL') {
+            stablesCard.classList.add('ring-2', 'ring-lilac-500', 'shadow-sm');
+          } else {
+            stablesCard.classList.remove('ring-2', 'ring-lilac-500', 'shadow-sm');
+          }
+        }
+
+        // Filter horses
+        const searchTerm = (document.getElementById('global-horse-search')?.value || '').trim().toLowerCase();
+        const filtered = enriched.filter(({ horse, metrics }) => {
+          if (this.state.statusFilter !== 'ALL' && metrics.status !== this.state.statusFilter) return false;
+          if (this.state.stableFilter !== 'ALL' && (horse.stable || 'Home Barn').trim() !== this.state.stableFilter) return false;
+          if (searchTerm) {
+            const hay = `${horse.name} ${horse.stable} ${horse.breed} ${horse.owner || ''}`.toLowerCase();
+            if (!hay.includes(searchTerm)) return false;
+          }
+          return true;
+        });
+
+        // Sort: Overdue -> Due Soon -> On Track (most recent trim LAST) -> New
+        const statusPriority = { overdue: 0, duesoon: 1, ontrack: 2, new: 3 };
+        filtered.sort((a, b) => {
+          const pa = statusPriority[a.metrics.status] ?? 3;
+          const pb = statusPriority[b.metrics.status] ?? 3;
+          if (pa !== pb) return pa - pb;
+          const da = a.metrics.daysSince ?? -1;
+          const db = b.metrics.daysSince ?? -1;
+          return db - da; // Higher daysSince first -> smallest daysSince (most recent trim) LAST
+        });
+
+        // Active filter banner
+        const banner = document.getElementById('active-filter-banner');
+        const bannerLabel = document.getElementById('active-filter-label');
+        const activeParts = [];
+        if (this.state.statusFilter !== 'ALL') {
+          const map = { ontrack: 'On Track', duesoon: 'Due Soon', overdue: 'Overdue' };
+          activeParts.push(`Status: ${map[this.state.statusFilter] || this.state.statusFilter}`);
+        }
+        if (this.state.stableFilter !== 'ALL') {
+          activeParts.push(`Stable: ${this.state.stableFilter}`);
+        }
+        if (searchTerm) {
+          activeParts.push(`Search: "${searchTerm}"`);
+        }
+
+        if (activeParts.length > 0) {
+          banner.classList.remove('hidden');
+          banner.className = 'rounded-xl px-3.5 py-2 flex items-center justify-between gap-2 text-xs font-bold bg-lilac-100 text-lilac-900 border border-lilac-300';
+          bannerLabel.textContent = `Showing ${filtered.length} of ${totalCount} horses (${activeParts.join(' • ')})`;
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        // Render horse cards (Owner & Contact intentionally hidden here per user request)
+        const grid = document.getElementById('unified-horses-grid');
+        if (filtered.length === 0) {
+          grid.innerHTML = `
+            <div class="col-span-full bg-white/90 rounded-2xl border border-lilac-200 p-8 text-center space-y-2.5 shadow-card">
+              <p class="text-sm font-extrabold text-lilac-900">No horses match this filter</p>
+              <p class="text-xs text-lilac-600">Try clearing your filters or add a new horse to your barn.</p>
+              <button type="button" onclick="app.clearAllFilters()"
+                class="px-4 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-bold">
+                Reset Filters
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(({ horse, metrics }) => {
+          let badgeCls = 'bg-emerald-100 text-emerald-900 border-emerald-200';
+          let dotCls = 'bg-emerald-500';
+          let cardBorder = 'border-lilac-200/90 hover:border-lilac-400';
+          if (metrics.status === 'overdue') {
+            badgeCls = 'bg-rose-100 text-rose-900 border-rose-300';
+            dotCls = 'bg-rose-500';
+            cardBorder = 'border-rose-300 hover:border-rose-400';
+          } else if (metrics.status === 'duesoon') {
+            badgeCls = 'bg-amber-100 text-amber-900 border-amber-300';
+            dotCls = 'bg-amber-400';
+            cardBorder = 'border-amber-300 hover:border-amber-400';
+          } else if (metrics.status === 'new') {
+            badgeCls = 'bg-lilac-100 text-lilac-700 border-lilac-200';
+            dotCls = 'bg-lilac-400';
+          }
+
+          return `
+            <div onclick="app.setView('detail', '${horse.id}')"
+              class="bg-white rounded-2xl border ${cardBorder} p-3.5 shadow-card hover:shadow-soft transition cursor-pointer flex flex-col justify-between gap-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full ${dotCls} shrink-0"></span>
+                    <h3 class="text-base font-extrabold text-lilac-900 truncate">${this.escapeHTML(horse.name)}</h3>
+                  </div>
+                  <p class="text-[11px] font-semibold text-lilac-600 truncate mt-0.5">
+                    ${this.escapeHTML(horse.stable || 'Home Barn')} &bull; ${this.escapeHTML(horse.breed)}
+                  </p>
+                </div>
+
+                <span class="px-2 py-0.5 rounded-lg border text-[10px] font-extrabold shrink-0 ${badgeCls}">
+                  ${metrics.statusLabel}
+                </span>
+              </div>
+
+              <div class="bg-lilac-50/80 rounded-xl px-3 py-2 border border-lilac-100 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-500 block">
+                    Trim #${metrics.trimCount} &bull; ${horse.trimCycleWeeks || 6}w cycle
+                  </span>
+                  <span class="text-xs sm:text-sm font-extrabold text-lilac-900">${metrics.elapsedLabel}</span>
+                </div>
+
+                <button type="button" onclick="event.stopPropagation(); app.openTrimModal('${horse.id}')"
+                  class="px-2.5 py-1.5 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-[11px] font-extrabold shadow-2xs transition shrink-0">
+                  + Trim
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      /* ---------------------------------------------------------
+         VIEW 2: HORSE DETAIL PROFILE & COMPACT BEFORE/AFTER PHOTO GRIDS
+         --------------------------------------------------------- */
+      renderHorseDetail(horseId) {
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse) {
+          this.setView('overview');
+          return;
+        }
+
+        const metrics = this.getHorseTrimMetrics(horse);
+        const sortedTrims = this.getSortedTrims(horse);
+
+        document.getElementById('detail-compare-btn').onclick = () => this.setView('compare', horse.id);
+        document.getElementById('detail-edit-horse-btn').onclick = () => this.openHorseModal(horse.id);
+        document.getElementById('detail-add-trim-btn').onclick = () => this.openTrimModal(horse.id);
+
+        let statusBadge = 'bg-emerald-100 text-emerald-900 border-emerald-200';
+        if (metrics.status === 'overdue') statusBadge = 'bg-rose-100 text-rose-900 border-rose-300';
+        else if (metrics.status === 'duesoon') statusBadge = 'bg-amber-100 text-amber-900 border-amber-300';
+
+        // Format Contact link if email or phone
+        const contactRaw = (horse.contact || '').trim();
+        let contactHTML = '<span class="text-lilac-400">Not listed</span>';
+        if (contactRaw) {
+          if (contactRaw.includes('@')) {
+            contactHTML = `<a href="mailto:${this.escapeHTML(contactRaw)}" class="text-periwinkle-600 underline font-bold">${this.escapeHTML(contactRaw)}</a>`;
+          } else {
+            contactHTML = `<a href="tel:${this.escapeHTML(contactRaw.replace(/[^+\d]/g, ''))}" class="text-periwinkle-600 underline font-bold">${this.escapeHTML(contactRaw)}</a>`;
+          }
+        }
+
+        document.getElementById('horse-detail-header').innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">${this.escapeHTML(horse.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-lg border text-xs font-extrabold ${statusBadge}">${metrics.statusLabel}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-semibold text-lilac-600">
+                ${this.escapeHTML(horse.stable || 'Home Barn')} &bull; ${horse.age} yrs &bull; ${this.escapeHTML(horse.sex)} &bull; ${this.escapeHTML(horse.breed)}
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="app.confirmDeleteHorse('${horse.id}')"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
+                Delete Horse
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3.5 border-t border-lilac-100 text-xs">
+            <div class="bg-lilac-50/70 rounded-xl p-2.5 border border-lilac-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-500 block">Last Trim</span>
+              <span class="font-extrabold text-lilac-900">${metrics.elapsedLabel}</span>
+            </div>
+            <div class="bg-lilac-50/70 rounded-xl p-2.5 border border-lilac-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-500 block">Cycle / Next Due</span>
+              <span class="font-extrabold text-lilac-900">${horse.trimCycleWeeks || 6} wks (${metrics.nextDueDateISO ? this.formatPrettyDate(metrics.nextDueDateISO) : '—'})</span>
+            </div>
+            <div class="bg-lilac-50/70 rounded-xl p-2.5 border border-lilac-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-500 block">Owner</span>
+              <span class="font-extrabold text-lilac-900">${horse.owner ? this.escapeHTML(horse.owner) : '<span class="text-lilac-400">Not listed</span>'}</span>
+            </div>
+            <div class="bg-lilac-50/70 rounded-xl p-2.5 border border-lilac-100">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-500 block">Contact</span>
+              <div class="truncate">${contactHTML}</div>
+            </div>
+          </div>
+
+          ${horse.notes ? `
+            <div class="mt-3 bg-periwinkle-50/80 border border-periwinkle-200/80 rounded-xl px-3.5 py-2.5 text-xs text-lilac-800">
+              <span class="font-extrabold text-lilac-900">Horse Notes:</span> ${this.escapeHTML(horse.notes)}
+            </div>
+          ` : ''}
+        `;
+
+        document.getElementById('detail-trim-count-label').textContent = `${sortedTrims.length} ${sortedTrims.length === 1 ? 'trim' : 'trims'} recorded`;
+
+        const historyEl = document.getElementById('trim-history-list');
+        if (sortedTrims.length === 0) {
+          historyEl.innerHTML = `
+            <div class="bg-white rounded-2xl border border-lilac-200 p-8 text-center space-y-2.5 shadow-card">
+              <p class="text-sm font-extrabold text-lilac-900">No trims recorded for ${this.escapeHTML(horse.name)} yet</p>
+              <button type="button" onclick="app.openTrimModal('${horse.id}')"
+                class="px-4 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-extrabold">
+                + Log First Trim
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        // Display trims newest first
+        const displayTrims = sortedTrims.map((t, idx) => ({ trim: t, trimNum: idx + 1 })).reverse();
+
+        historyEl.innerHTML = displayTrims.map(({ trim, trimNum }) => {
+          const renderStageGrid = (stage) => {
+            const stageLabel = stage === 'before' ? 'Before Trim' : 'After Trim';
+            const photosObj = stage === 'before' ? (trim.beforePhotos || {}) : (trim.afterPhotos || {});
+            const hoofSlots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
+            const sideSlots = PHOTO_SLOTS.filter(s => s.group === 'side');
+
+            const renderSlotBox = (slot, heightCls) => {
+              const entry = photosObj[slot.key] || { img: '', desc: '' };
+              if (entry.img) {
+                return `
+                  <div onclick="app.openLightbox('${horse.id}', '${trim.id}', '${stage}', '${slot.key}')"
+                    class="group relative ${heightCls} rounded-xl overflow-hidden border border-lilac-200 bg-lilac-100 cursor-pointer">
+                    <img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200" />
+                    <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-lilac-950/75 text-white text-[9px] font-extrabold">
+                      ${slot.short}
+                    </span>
+                  </div>
+                `;
+              }
+              return `
+                <button type="button" onclick="app.triggerDirectSlotUpload('${horse.id}', '${trim.id}', '${stage}', '${slot.key}')"
+                  class="${heightCls} rounded-xl border border-dashed border-lilac-300 hover:border-lilac-500 bg-lilac-50/70 hover:bg-lilac-100/80 flex flex-col items-center justify-center p-1 text-center transition">
+                  <span class="text-[9px] font-extrabold text-lilac-800 leading-tight">${slot.short}</span>
+                  <span class="text-[9px] font-bold text-lilac-500 mt-0.5">+ Add Picture</span>
+                </button>
+              `;
+            };
+
+            return `
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold uppercase tracking-wider ${stage === 'after' ? 'text-lilac-700' : 'text-lilac-500'}">
+                    ${stageLabel}
+                  </span>
+                </div>
+                <!-- 2x2 Hooves -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${hoofSlots.map(s => renderSlotBox(s, 'h-20 sm:h-24')).join('')}
+                </div>
+                <!-- 1x2 Left/Right Full Horse Side Views Underneath -->
+                <div class="grid grid-cols-2 gap-1.5">
+                  ${sideSlots.map(s => renderSlotBox(s, 'h-16 sm:h-20')).join('')}
+                </div>
+              </div>
+            `;
+          };
+
+          return `
+            <article class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-5 shadow-card space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-lilac-100 pb-2.5">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg bg-lilac-500 text-white text-xs font-extrabold">Trim #${trimNum}</span>
+                    <span class="text-sm font-extrabold text-lilac-900">${this.formatPrettyDate(trim.date)}</span>
+                    <span class="text-xs font-semibold text-lilac-500">&bull; ${this.escapeHTML(trim.hoofScope || 'All 4 Hooves')}</span>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="app.openTrimModal('${horse.id}', '${trim.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-lilac-50 hover:bg-lilac-100 text-lilac-700 border border-lilac-200 text-xs font-bold">
+                    Edit
+                  </button>
+                  <button type="button" onclick="app.confirmDeleteTrim('${horse.id}', '${trim.id}')"
+                    class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              ${trim.notes ? `
+                <p class="text-xs sm:text-sm text-lilac-800 bg-lilac-50/70 rounded-xl px-3 py-2 border border-lilac-100">
+                  ${this.escapeHTML(trim.notes)}
+                </p>
+              ` : ''}
+
+              <!-- Side-by-Side Before & After Compact 6-Slot Photo Grids -->
+              <div class="grid grid-cols-2 gap-2.5 sm:gap-4 pt-1">
+                ${renderStageGrid('before')}
+                ${renderStageGrid('after')}
+              </div>
+            </article>
+          `;
+        }).join('');
+      },
+
+      /* ---------------------------------------------------------
+         DIRECT PHOTO UPLOAD, CANVAS RESIZING & LIGHTBOX
+         --------------------------------------------------------- */
+      bindDirectSlotUploader() {
+        const input = document.getElementById('direct-slot-file-input');
+        if (!input) return;
+        input.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          const meta = input.dataset;
+          if (!file || !meta.horseId || !meta.trimId) return;
+
+          this.processImageFileToDataURL(file, (dataUrl) => {
+            const horse = this.state.horses.find(h => h.id === meta.horseId);
+            if (!horse) return;
+            const trim = (horse.trims || []).find(t => t.id === meta.trimId);
+            if (!trim) return;
+            const targetObj = meta.stage === 'before' ? trim.beforePhotos : trim.afterPhotos;
+            if (!targetObj[meta.slotKey]) targetObj[meta.slotKey] = { img: '', desc: '' };
+            targetObj[meta.slotKey].img = dataUrl;
+            this.saveState();
+            this.renderHorseDetail(horse.id);
+            this.showToast('Photo added!');
+            input.value = '';
+          });
+        });
+      },
+
+      triggerDirectSlotUpload(horseId, trimId, stage, slotKey) {
+        const input = document.getElementById('direct-slot-file-input');
+        if (!input) return;
+        input.dataset.horseId = horseId;
+        input.dataset.trimId = trimId;
+        input.dataset.stage = stage;
+        input.dataset.slotKey = slotKey;
+        input.click();
+      },
+
+      processImageFileToDataURL(file, callback) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            callback(canvas.toDataURL('image/jpeg', 0.84));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      },
+
+      openLightbox(horseId, trimId, stage, slotKey) {
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse) return;
+        const trim = (horse.trims || []).find(t => t.id === trimId);
+        if (!trim) return;
+        const photosObj = stage === 'before' ? trim.beforePhotos : trim.afterPhotos;
+        const entry = photosObj && photosObj[slotKey];
+        if (!entry || !entry.img) return;
+
+        const slotMeta = PHOTO_SLOTS.find(s => s.key === slotKey) || { label: slotKey };
+        document.getElementById('lightbox-title').textContent =
+          `${horse.name} • ${this.formatPrettyDate(trim.date)} • ${stage === 'before' ? 'Before' : 'After'} — ${slotMeta.label}`;
+        document.getElementById('lightbox-img').src = entry.img;
+        document.getElementById('lightbox-caption-bar').textContent =
+          entry.desc || `${slotMeta.label} (${stage === 'before' ? 'Before Trim' : 'After Trim'})`;
+
+        const replaceBtn = document.getElementById('lightbox-replace-btn');
+        const deleteBtn = document.getElementById('lightbox-delete-btn');
+        replaceBtn.classList.remove('hidden');
+        deleteBtn.classList.remove('hidden');
+
+        replaceBtn.onclick = () => {
+          this.closeModal('modal-lightbox');
+          this.triggerDirectSlotUpload(horseId, trimId, stage, slotKey);
+        };
+        deleteBtn.onclick = () => {
+          entry.img = '';
+          this.saveState();
+          this.closeModal('modal-lightbox');
+          this.renderHorseDetail(horseId);
+          this.showToast('Photo removed');
+        };
+
+        this.openModal('modal-lightbox');
+      },
+
+      /* ---------------------------------------------------------
+         VIEW 3: SIDE-BY-SIDE TRIM COMPARISON
+         --------------------------------------------------------- */
+      initComparisonView(preselectedHorseId = null) {
+        const horses = this.state.horses || [];
+        const horseSel = document.getElementById('compare-horse-select');
+        if (!horseSel) return;
+
+        if (horses.length === 0) {
+          document.getElementById('compare-output-container').innerHTML = `
+            <div class="bg-white rounded-2xl border border-lilac-200 p-8 text-center text-sm font-bold text-lilac-700">
+              Add a horse and at least two trims to compare side by side.
+            </div>
+          `;
+          return;
+        }
+
+        horseSel.innerHTML = horses.map(h =>
+          `<option value="${h.id}">${this.escapeHTML(h.name)} (${this.escapeHTML(h.stable || 'Home Barn')})</option>`
+        ).join('');
+
+        if (preselectedHorseId && horses.some(h => h.id === preselectedHorseId)) {
+          horseSel.value = preselectedHorseId;
+        }
+        this.onCompareHorseChange();
+      },
+
+      onCompareHorseChange() {
+        const horseId = document.getElementById('compare-horse-select').value;
+        const horse = this.state.horses.find(h => h.id === horseId);
+        const leftSel = document.getElementById('compare-left-trim');
+        const rightSel = document.getElementById('compare-right-trim');
+        if (!horse) return;
+
+        const sorted = this.getSortedTrims(horse);
+        const optionsHTML = sorted.map((t, idx) =>
+          `<option value="${t.id}">Trim #${idx + 1} (${this.formatPrettyDate(t.date)})</option>`
+        ).join('');
+
+        leftSel.innerHTML = optionsHTML;
+        rightSel.innerHTML = optionsHTML;
+
+        if (sorted.length >= 2) {
+          leftSel.value = sorted[0].id;
+          rightSel.value = sorted[sorted.length - 1].id;
+        } else if (sorted.length === 1) {
+          leftSel.value = sorted[0].id;
+          rightSel.value = sorted[0].id;
+        }
+        this.renderComparison();
+      },
+
+      renderComparison() {
+        const horseId = document.getElementById('compare-horse-select').value;
+        const leftId = document.getElementById('compare-left-trim').value;
+        const rightId = document.getElementById('compare-right-trim').value;
+        const stageFilter = document.getElementById('compare-stage-filter').value;
+        const slotFilter = document.getElementById('compare-slot-filter').value;
+        const container = document.getElementById('compare-output-container');
+
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse) return;
+        const sorted = this.getSortedTrims(horse);
+        if (sorted.length === 0) {
+          container.innerHTML = `<div class="bg-white rounded-2xl border border-lilac-200 p-6 text-center text-xs font-bold text-lilac-600">No trims logged for ${this.escapeHTML(horse.name)} yet.</div>`;
+          return;
+        }
+
+        const leftIdx = sorted.findIndex(t => t.id === leftId);
+        const rightIdx = sorted.findIndex(t => t.id === rightId);
+        const leftTrim = sorted[leftIdx >= 0 ? leftIdx : 0];
+        const rightTrim = sorted[rightIdx >= 0 ? rightIdx : sorted.length - 1];
+
+        let slotsToRender = PHOTO_SLOTS;
+        if (slotFilter === 'hooves') slotsToRender = PHOTO_SLOTS.filter(s => s.group === 'hoof');
+        else if (slotFilter !== 'all') slotsToRender = PHOTO_SLOTS.filter(s => s.key === slotFilter);
+
+        const stagesToRender = stageFilter === 'both' ? ['before', 'after'] : [stageFilter];
+
+        const renderTrimSummaryHeader = (trim, num) => `
+          <div class="bg-lilac-50/90 rounded-xl p-3 border border-lilac-200 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 rounded bg-lilac-500 text-white text-xs font-extrabold">Trim #${num}</span>
+              <span class="text-xs font-extrabold text-lilac-900">${this.formatPrettyDate(trim.date)}</span>
+            </div>
+            <p class="text-xs text-lilac-700">${trim.notes ? this.escapeHTML(trim.notes) : '<span class="italic text-lilac-400">No notes</span>'}</p>
+          </div>
+        `;
+
+        const renderPhotoCell = (trim, stage, slot) => {
+          const set = stage === 'before' ? (trim.beforePhotos || {}) : (trim.afterPhotos || {});
+          const entry = set[slot.key] || { img: '', desc: '' };
+          if (!entry.img) {
+            return `
+              <div class="h-32 sm:h-40 rounded-xl border border-dashed border-lilac-200 bg-lilac-50/50 flex flex-col items-center justify-center text-center p-2">
+                <span class="text-[11px] font-bold text-lilac-500">${slot.label}</span>
+                <span class="text-[10px] text-lilac-400">No ${stage} photo</span>
+              </div>
+            `;
+          }
+          return `
+            <div onclick="app.openLightbox('${horse.id}', '${trim.id}', '${stage}', '${slot.key}')"
+              class="rounded-xl overflow-hidden border border-lilac-200 bg-white cursor-pointer group">
+              <div class="h-32 sm:h-40 bg-lilac-100 overflow-hidden">
+                <img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover group-hover:scale-105 transition" />
+              </div>
+              ${entry.desc ? `<p class="px-2.5 py-1.5 text-[11px] text-lilac-700 truncate">${this.escapeHTML(entry.desc)}</p>` : ''}
+            </div>
+          `;
+        };
+
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-lilac-200 p-4 shadow-card space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+              ${renderTrimSummaryHeader(leftTrim, (leftIdx >= 0 ? leftIdx : 0) + 1)}
+              ${renderTrimSummaryHeader(rightTrim, (rightIdx >= 0 ? rightIdx : sorted.length - 1) + 1)}
+            </div>
+
+            <div class="space-y-4">
+              ${slotsToRender.map(slot => `
+                <div class="border-t border-lilac-100 pt-3 space-y-2">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-lilac-800">${slot.label}</h4>
+                  ${stagesToRender.map(stage => `
+                    <div class="space-y-1">
+                      <span class="text-[10px] font-extrabold uppercase tracking-wider ${stage === 'after' ? 'text-lilac-600' : 'text-lilac-400'}">
+                        ${stage === 'before' ? 'Before Trim' : 'After Trim'}
+                      </span>
+                      <div class="grid grid-cols-2 gap-2.5">
+                        ${renderPhotoCell(leftTrim, stage, slot)}
+                        ${renderPhotoCell(rightTrim, stage, slot)}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------------------------------------------------
+         VIEW 4: STATISTICS & TIMELINE ANALYTICS (MOBILE-SCALABLE)
+         --------------------------------------------------------- */
+      initStatisticsView() {
+        const horses = this.state.horses || [];
+        const owners = [...new Set(horses.map(h => (h.owner || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const stables = [...new Set(horses.map(h => (h.stable || 'Home Barn').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+        const breeds = [...new Set(horses.map(h => (h.breed || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+        const ownerSel = document.getElementById('stats-owner-select');
+        const prevOwner = ownerSel.value || 'ALL';
+        ownerSel.innerHTML = `<option value="ALL">All Owners (${owners.length})</option>` +
+          owners.map(o => `<option value="${this.escapeHTML(o)}">${this.escapeHTML(o)}</option>`).join('');
+        ownerSel.value = owners.includes(prevOwner) ? prevOwner : 'ALL';
+
+        const stableSel = document.getElementById('stats-stable-select');
+        const prevStable = stableSel.value || 'ALL';
+        stableSel.innerHTML = `<option value="ALL">All Stables (${stables.length})</option>` +
+          stables.map(s => `<option value="${this.escapeHTML(s)}">${this.escapeHTML(s)}</option>`).join('');
+        stableSel.value = stables.includes(prevStable) ? prevStable : 'ALL';
+
+        const horseSel = document.getElementById('stats-horse-select');
+        const prevHorse = horseSel.value || 'ALL';
+        horseSel.innerHTML = `<option value="ALL">All Horses (${horses.length})</option>` +
+          [...horses].sort((a, b) => a.name.localeCompare(b.name))
+            .map(h => `<option value="${h.id}">${this.escapeHTML(h.name)}</option>`).join('');
+        horseSel.value = horses.some(h => h.id === prevHorse) ? prevHorse : 'ALL';
+
+        const breedSel = document.getElementById('stats-breed-select');
+        const prevBreed = breedSel.value || 'ALL';
+        breedSel.innerHTML = `<option value="ALL">All Breeds (${breeds.length})</option>` +
+          breeds.map(b => `<option value="${this.escapeHTML(b)}">${this.escapeHTML(b)}</option>`).join('');
+        breedSel.value = breeds.includes(prevBreed) ? prevBreed : 'ALL';
+
+        this.updateStatsSexButtonsUI();
+        this.renderStatistics();
+      },
+
+      toggleStatsFilterDrawer() {
+        this.statsFiltersExpanded = !this.statsFiltersExpanded;
+        const drawer = document.getElementById('stats-filters-drawer');
+        const collapsedBar = document.getElementById('stats-collapsed-summary');
+        const label = document.getElementById('stats-toggle-filters-label');
+
+        if (this.statsFiltersExpanded) {
+          drawer.classList.remove('hidden');
+          collapsedBar.classList.add('hidden');
+          label.textContent = 'Hide Filters';
+        } else {
+          drawer.classList.add('hidden');
+          collapsedBar.classList.remove('hidden');
+          label.textContent = 'Show Filters';
+        }
+      },
+
+      setStatsViewMode(mode) {
+        this.statsViewMode = mode;
+        const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-white text-lilac-900 shadow-2xs';
+        const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition text-lilac-700 hover:text-lilac-900';
+
+        document.getElementById('stats-mode-summary').className = mode === 'summary' ? activeCls : idleCls;
+        document.getElementById('stats-mode-compact').className = mode === 'compact' ? activeCls : idleCls;
+        document.getElementById('stats-mode-timeline').className = mode === 'timeline' ? activeCls : idleCls;
+
+        const sortBtn = document.getElementById('stats-compact-sort-btn');
+        if (sortBtn) {
+          if (mode === 'compact') {
+            sortBtn.classList.remove('hidden');
+            sortBtn.classList.add('inline-flex');
+          } else {
+            sortBtn.classList.add('hidden');
+            sortBtn.classList.remove('inline-flex');
+          }
+        }
+
+        const heading = document.getElementById('stats-results-heading');
+        const sub = document.getElementById('stats-results-sub');
+        if (mode === 'summary') {
+          heading.textContent = 'Monthly Summary';
+          sub.textContent = 'Grouped by month for fast mobile scanning';
+        } else if (mode === 'compact') {
+          heading.textContent = 'Compact Trim List';
+          sub.textContent = 'Dense single-line rows — tap any row to open horse';
+        } else {
+          heading.textContent = 'Stacked Daily Timeline';
+          sub.textContent = 'Chronological daily columns (same-day trims stack vertically)';
+        }
+
+        this.renderStatistics();
+      },
+
+      toggleStatsCompactSort() {
+        this.statsCompactSort = this.statsCompactSort === 'newest' ? 'oldest' : 'newest';
+        const label = document.getElementById('stats-compact-sort-label');
+        if (label) {
+          label.innerHTML = this.statsCompactSort === 'newest' ? '&darr; New &rarr; Old' : '&uarr; Old &rarr; New';
+        }
+        this.renderStatistics();
+      },
+
+      toggleStatsMonth(monthKey) {
+        this.expandedStatsMonths[monthKey] = !this.expandedStatsMonths[monthKey];
+        this.renderStatistics();
+      },
+
+      selectStatsQuickHorse(horseId) {
+        const horseSel = document.getElementById('stats-horse-select');
+        if (!horseSel) return;
+        horseSel.value = (horseSel.value === horseId) ? 'ALL' : horseId;
+        this.renderStatistics();
+      },
+
+      toggleStatsSex(sexVal) {
+        const idx = this.statsSelectedSexes.indexOf(sexVal);
+        if (idx >= 0) {
+          this.statsSelectedSexes.splice(idx, 1);
+        } else {
+          this.statsSelectedSexes.push(sexVal);
+        }
+        this.updateStatsSexButtonsUI();
+        this.renderStatistics();
+      },
+
+      clearStatsSexFilter() {
+        this.statsSelectedSexes = [];
+        this.updateStatsSexButtonsUI();
+        this.renderStatistics();
+      },
+
+      updateStatsSexButtonsUI() {
+        const sexes = ['Mare', 'Gelding', 'Stallion'];
+        sexes.forEach(sx => {
+          const btn = document.getElementById(`stats-sex-btn-${sx}`);
+          if (!btn) return;
+          const isSelected = this.statsSelectedSexes.includes(sx);
+          const checkSpan = btn.querySelector('.sex-check');
+          if (isSelected) {
+            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition flex items-center gap-1.5 bg-lilac-500 text-white border-lilac-600 shadow-2xs';
+            if (checkSpan) checkSpan.classList.remove('hidden');
+          } else {
+            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-lilac-50 text-lilac-800 border-lilac-200 hover:border-lilac-400';
+            if (checkSpan) checkSpan.classList.add('hidden');
+          }
+        });
+
+        const resetBtn = document.getElementById('stats-sex-reset-btn');
+        if (resetBtn) {
+          resetBtn.classList.toggle('hidden', this.statsSelectedSexes.length === 0);
+        }
+      },
+
+      setStatsPresetRange(daysBack) {
+        const end = new Date();
+        const start = new Date();
+        start.setDate(end.getDate() - daysBack);
+        document.getElementById('stats-start-date').value = start.toISOString().split('T')[0];
+        document.getElementById('stats-end-date').value = end.toISOString().split('T')[0];
+        this.renderStatistics();
+      },
+
+      clearStatsKeyword() {
+        document.getElementById('stats-keyword-input').value = '';
+        document.getElementById('stats-clear-keyword-btn').classList.add('hidden');
+        this.renderStatistics();
+      },
+
+      resetStatsFilters() {
+        document.getElementById('stats-start-date').value = '';
+        document.getElementById('stats-end-date').value = '';
+        document.getElementById('stats-owner-select').value = 'ALL';
+        document.getElementById('stats-stable-select').value = 'ALL';
+        document.getElementById('stats-status-select').value = 'ALL';
+        document.getElementById('stats-horse-select').value = 'ALL';
+        document.getElementById('stats-breed-select').value = 'ALL';
+        document.getElementById('stats-keyword-input').value = '';
+        document.getElementById('stats-clear-keyword-btn').classList.add('hidden');
+        this.statsSelectedSexes = [];
+        this.updateStatsSexButtonsUI();
+        this.renderStatistics();
+      },
+
+      extractPhotoCaptionsText(trim) {
+        const captions = [];
+        ['beforePhotos', 'afterPhotos'].forEach(stageKey => {
+          const set = trim[stageKey] || {};
+          Object.values(set).forEach(entry => {
+            if (entry && entry.desc) captions.push(entry.desc);
+          });
+        });
+        return captions.join(' • ');
+      },
+
+      buildSnippetAroundKeyword(text, keyword) {
+        if (!text) return '';
+        if (!keyword) return text.length > 90 ? text.slice(0, 87) + '...' : text;
+        const lower = text.toLowerCase();
+        const idx = lower.indexOf(keyword);
+        if (idx === -1) return text.length > 90 ? text.slice(0, 87) + '...' : text;
+        const start = Math.max(0, idx - 26);
+        const end = Math.min(text.length, idx + keyword.length + 42);
+        return (start > 0 ? '...' : '') + text.slice(start, end) + (end < text.length ? '...' : '');
+      },
+
+      highlightKeywordHTML(text, keyword) {
+        const safeText = this.escapeHTML(text);
+        if (!keyword) return safeText;
+        const escapedKw = keyword.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escapedKw})`, 'ig');
+        return safeText.replace(regex, '<mark class="bg-amber-200 text-lilac-950 px-1 rounded font-bold">$1</mark>');
+      },
+
+      renderStatistics() {
+        const startDate = document.getElementById('stats-start-date').value;
+        const endDate = document.getElementById('stats-end-date').value;
+        const ownerFilter = document.getElementById('stats-owner-select').value;
+        const stableFilter = document.getElementById('stats-stable-select').value;
+        const statusFilter = document.getElementById('stats-status-select').value;
+        const horseFilter = document.getElementById('stats-horse-select').value;
+        const breedFilter = document.getElementById('stats-breed-select').value;
+        const keywordRaw = (document.getElementById('stats-keyword-input').value || '').trim();
+        const keywordLower = keywordRaw.toLowerCase();
+
+        document.getElementById('stats-clear-keyword-btn').classList.toggle('hidden', !keywordRaw);
+
+        // Build active filter summary for collapsed banner
+        const summaryParts = [];
+        if (startDate || endDate) summaryParts.push(`${startDate || 'Start'} → ${endDate || 'Today'}`);
+        if (ownerFilter !== 'ALL') summaryParts.push(`Owner: ${ownerFilter}`);
+        if (stableFilter !== 'ALL') summaryParts.push(`Stable: ${stableFilter}`);
+        if (statusFilter !== 'ALL') summaryParts.push(statusFilter === 'overdue' ? 'Overdue' : 'On Time');
+        if (horseFilter !== 'ALL') {
+          const hObj = this.state.horses.find(h => h.id === horseFilter);
+          if (hObj) summaryParts.push(hObj.name);
+        }
+        if (breedFilter !== 'ALL') summaryParts.push(breedFilter);
+        if (this.statsSelectedSexes.length > 0) summaryParts.push(this.statsSelectedSexes.join('/'));
+        if (keywordRaw) summaryParts.push(`"${keywordRaw}"`);
+        const summaryEl = document.getElementById('stats-active-summary-text');
+        if (summaryEl) {
+          summaryEl.textContent = summaryParts.length > 0 ? summaryParts.join(' • ') : 'All trims (no filters active)';
+        }
+
+        // Flatten all trims with chronological Trim #, interval days & overdue status
+        const allTrimRecords = [];
+        (this.state.horses || []).forEach(horse => {
+          const sortedTrims = this.getSortedTrims(horse);
+          const cycleDays = (Number(horse.trimCycleWeeks) || 6) * 7;
+
+          sortedTrims.forEach((trim, idx) => {
+            let intervalDays = null;
+            let overdueByDays = 0;
+            if (idx > 0) {
+              const prevDate = new Date(sortedTrims[idx - 1].date + 'T12:00:00');
+              const currDate = new Date(trim.date + 'T12:00:00');
+              intervalDays = Math.max(0, Math.round((currDate - prevDate) / (1000 * 60 * 60 * 24)));
+              if (intervalDays > cycleDays) {
+                overdueByDays = intervalDays - cycleDays;
+              }
+            }
+
+            const captionsText = this.extractPhotoCaptionsText(trim);
+            const searchableBlob = [
+              horse.name,
+              horse.stable,
+              horse.owner,
+              horse.breed,
+              horse.sex,
+              horse.notes,
+              trim.notes,
+              captionsText
+            ].filter(Boolean).join(' • ');
+
+            allTrimRecords.push({
+              horseId: horse.id,
+              horseName: horse.name,
+              stable: (horse.stable || 'Home Barn').trim(),
+              owner: (horse.owner || '').trim(),
+              breed: (horse.breed || '').trim(),
+              sex: (horse.sex || '').trim(),
+              trimId: trim.id,
+              trimNumber: idx + 1,
+              date: trim.date,
+              trimNotes: trim.notes || '',
+              horseNotes: horse.notes || '',
+              captionsText,
+              searchableBlob,
+              intervalDays,
+              overdueByDays,
+              isOverdue: overdueByDays > 0
+            });
+          });
+        });
+
+        // Apply filters
+        const matched = allTrimRecords.filter(rec => {
+          if (startDate && rec.date < startDate) return false;
+          if (endDate && rec.date > endDate) return false;
+          if (ownerFilter !== 'ALL' && rec.owner !== ownerFilter) return false;
+          if (stableFilter !== 'ALL' && rec.stable !== stableFilter) return false;
+          if (statusFilter === 'overdue' && !rec.isOverdue) return false;
+          if (statusFilter === 'ontime' && rec.isOverdue) return false;
+          if (horseFilter !== 'ALL' && rec.horseId !== horseFilter) return false;
+          if (breedFilter !== 'ALL' && rec.breed !== breedFilter) return false;
+          if (this.statsSelectedSexes.length > 0 && !this.statsSelectedSexes.includes(rec.sex)) return false;
+          if (keywordLower && !rec.searchableBlob.toLowerCase().includes(keywordLower)) return false;
+          return true;
+        });
+
+        // Update KPI Summary Cards
+        const uniqueHorsesMap = {};
+        const uniqueStables = new Set();
+        let overdueCount = 0;
+        let overdueDaysSum = 0;
+
+        matched.forEach(m => {
+          if (!uniqueHorsesMap[m.horseId]) {
+            uniqueHorsesMap[m.horseId] = { id: m.horseId, name: m.horseName, count: 0 };
+          }
+          uniqueHorsesMap[m.horseId].count += 1;
+          uniqueStables.add(m.stable);
+          if (m.isOverdue) {
+            overdueCount += 1;
+            overdueDaysSum += m.overdueByDays;
+          }
+        });
+
+        const uniqueHorseList = Object.values(uniqueHorsesMap).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+        document.getElementById('stats-kpi-trims').textContent = matched.length;
+        document.getElementById('stats-kpi-entities').textContent = uniqueHorseList.length;
+        document.getElementById('stats-kpi-subentities').textContent =
+          `${uniqueStables.size} ${uniqueStables.size === 1 ? 'stable' : 'stables'}`;
+        document.getElementById('stats-kpi-overdue').textContent = overdueCount;
+        document.getElementById('stats-kpi-overdue-avg').textContent =
+          overdueCount > 0 ? `Avg +${Math.round(overdueDaysSum / overdueCount)}d late` : 'Within cycle';
+
+        const rangeBadge = document.getElementById('stats-date-range-badge');
+        if (startDate && endDate) rangeBadge.textContent = `${this.formatPrettyDate(startDate)} – ${this.formatPrettyDate(endDate)}`;
+        else if (startDate) rangeBadge.textContent = `From ${this.formatPrettyDate(startDate)}`;
+        else if (endDate) rangeBadge.textContent = `Up to ${this.formatPrettyDate(endDate)}`;
+        else rangeBadge.textContent = 'All dates';
+
+        // Render Matched Horses Quick-Jump Chips
+        const chipsBar = document.getElementById('stats-horse-chips-bar');
+        const chipsList = document.getElementById('stats-horse-chips-list');
+        const clearChipBtn = document.getElementById('stats-clear-chip-horse-btn');
+        if (uniqueHorseList.length > 0) {
+          chipsBar.classList.remove('hidden');
+          clearChipBtn.classList.toggle('hidden', horseFilter === 'ALL');
+          chipsList.innerHTML = uniqueHorseList.map(h => {
+            const isSelected = horseFilter === h.id;
+            const cls = isSelected
+              ? 'bg-lilac-500 text-white border-lilac-600'
+              : 'bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border-lilac-200';
+            return `
+              <button type="button" onclick="app.selectStatsQuickHorse('${h.id}')"
+                class="px-2.5 py-1 rounded-lg border text-[11px] font-bold transition ${cls}">
+                ${this.escapeHTML(h.name)} &times;${h.count}
+              </button>
+            `;
+          }).join('');
+        } else {
+          chipsBar.classList.add('hidden');
+        }
+
+        const graphContainer = document.getElementById('stats-timeline-graph');
+        if (matched.length === 0) {
+          graphContainer.innerHTML = `
+            <div class="rounded-xl bg-lilac-50/70 border border-lilac-200/80 p-6 text-center space-y-2">
+              <p class="text-sm font-extrabold text-lilac-900">No trims match these filters</p>
+              <p class="text-xs text-lilac-600">Try widening the date range or resetting filters.</p>
+            </div>
+          `;
+          return;
+        }
+
+        // Helper for compact row rendering
+        const renderCompactRow = (item) => {
+          const dObj = new Date(item.date + 'T12:00:00');
+          const shortDate = dObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          let snippetHTML = '';
+          if (keywordLower) {
+            const sourceText = item.trimNotes.toLowerCase().includes(keywordLower)
+              ? item.trimNotes
+              : (item.captionsText.toLowerCase().includes(keywordLower) ? item.captionsText : item.horseNotes);
+            const snippet = this.buildSnippetAroundKeyword(sourceText, keywordLower);
+            snippetHTML = `<p class="text-[11px] text-lilac-700 mt-1 pl-1 border-l-2 border-amber-400">${this.highlightKeywordHTML(snippet, keywordRaw)}</p>`;
+          }
+
+          return `
+            <div onclick="app.setView('detail', '${item.horseId}')"
+              class="px-3 py-2 rounded-xl border border-lilac-100 hover:border-lilac-300 bg-lilac-50/40 hover:bg-lilac-50 transition cursor-pointer">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-bold text-lilac-500 w-12 shrink-0">${shortDate}</span>
+                  <span class="font-extrabold text-lilac-900 truncate">${this.escapeHTML(item.horseName)}</span>
+                  <span class="px-1.5 py-0.2 rounded bg-lilac-200/80 text-lilac-900 text-[10px] font-extrabold shrink-0">#${item.trimNumber}</span>
+                  <span class="text-[11px] text-lilac-500 truncate hidden sm:inline">&bull; ${this.escapeHTML(item.stable)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <span class="text-[10px] font-semibold text-lilac-500 sm:hidden truncate max-w-[78px]">${this.escapeHTML(item.stable)}</span>
+                  ${item.isOverdue
+                    ? `<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-extrabold">+${item.overdueByDays}d</span>`
+                    : `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">On time</span>`
+                  }
+                </div>
+              </div>
+              ${snippetHTML}
+            </div>
+          `;
+        };
+
+        // MODE 1: SUMMARY (Grouped by Month for 2-Year / 80+ Mare Scalability)
+        if (this.statsViewMode === 'summary') {
+          const sortedNewest = [...matched].sort((a, b) => b.date.localeCompare(a.date) || a.horseName.localeCompare(b.horseName));
+          const monthGroups = {};
+          sortedNewest.forEach(item => {
+            const mKey = item.date.slice(0, 7); // YYYY-MM
+            if (!monthGroups[mKey]) monthGroups[mKey] = [];
+            monthGroups[mKey].push(item);
+          });
+
+          const monthKeys = Object.keys(monthGroups).sort((a, b) => b.localeCompare(a));
+          // Auto-expand the most recent 2 months on first render
+          monthKeys.forEach((mk, i) => {
+            if (this.expandedStatsMonths[mk] === undefined) {
+              this.expandedStatsMonths[mk] = i < 2;
+            }
+          });
+
+          graphContainer.innerHTML = `
+            <div class="space-y-2">
+              ${monthKeys.map(mk => {
+                const items = monthGroups[mk];
+                const dObj = new Date(mk + '-15T12:00:00');
+                const monthLabel = dObj.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+                const monthOverdue = items.filter(x => x.isOverdue).length;
+                const isExpanded = !!this.expandedStatsMonths[mk];
+
+                return `
+                  <div class="rounded-xl border border-lilac-200 overflow-hidden bg-white">
+                    <button type="button" onclick="app.toggleStatsMonth('${mk}')"
+                      class="w-full px-3.5 py-2.5 bg-lilac-50/80 hover:bg-lilac-100/80 flex items-center justify-between gap-2 text-left transition">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="text-xs sm:text-sm font-extrabold text-lilac-900 truncate">${monthLabel}</span>
+                        <span class="px-2 py-0.5 rounded-lg bg-lilac-500 text-white text-[11px] font-extrabold shrink-0">
+                          ${items.length} ${items.length === 1 ? 'trim' : 'trims'}
+                        </span>
+                        ${monthOverdue > 0 ? `
+                          <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-extrabold shrink-0">
+                            ${monthOverdue} overdue
+                          </span>
+                        ` : ''}
+                      </div>
+                      <span class="text-xs font-extrabold text-lilac-600 shrink-0">${isExpanded ? '▲' : '▼'}</span>
+                    </button>
+                    ${isExpanded ? `
+                      <div class="p-2.5 space-y-1.5 border-t border-lilac-100">
+                        ${items.map(renderCompactRow).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        // MODE 2: COMPACT LIST (Single-line dense rows with New->Old / Old->New toggle)
+        if (this.statsViewMode === 'compact') {
+          const ordered = [...matched].sort((a, b) => {
+            const cmp = a.date.localeCompare(b.date) || a.horseName.localeCompare(b.horseName);
+            return this.statsCompactSort === 'newest' ? -cmp : cmp;
+          });
+
+          graphContainer.innerHTML = `
+            <div class="space-y-1.5">
+              ${ordered.map(renderCompactRow).join('')}
+            </div>
+          `;
+          return;
+        }
+
+        // MODE 3: TIMELINE (Horizontal stacked columns per date)
+        const sortedChronological = [...matched].sort((a, b) => a.date.localeCompare(b.date) || a.horseName.localeCompare(b.horseName));
+        const byDate = {};
+        sortedChronological.forEach(item => {
+          if (!byDate[item.date]) byDate[item.date] = [];
+          byDate[item.date].push(item);
+        });
+        const uniqueDates = Object.keys(byDate).sort();
+
+        graphContainer.innerHTML = `
+          <div class="overflow-x-auto pb-2">
+            <div class="inline-flex items-end gap-2.5 min-w-full pt-2">
+              ${uniqueDates.map(dateStr => {
+                const items = byDate[dateStr];
+                const dObj = new Date(dateStr + 'T12:00:00');
+                const dayLabel = dObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                const yearLabel = dObj.getFullYear();
+
+                return `
+                  <div class="flex flex-col items-center shrink-0 min-w-[128px] max-w-[156px]">
+                    <div class="w-full flex flex-col-reverse gap-1.5 mb-2">
+                      ${items.map(item => {
+                        const cardBg = item.isOverdue
+                          ? 'bg-rose-50 border-rose-300 hover:border-rose-500'
+                          : 'bg-lilac-50/90 border-lilac-300 hover:border-lilac-500';
+                        const badgeCls = item.isOverdue
+                          ? 'bg-rose-500 text-white'
+                          : 'bg-lilac-500 text-white';
+
+                        return `
+                          <div onclick="app.setView('detail', '${item.horseId}')"
+                            class="w-full rounded-xl border ${cardBg} p-2 shadow-2xs cursor-pointer transition text-left space-y-1">
+                            <div class="flex items-center justify-between gap-1">
+                              <span class="text-xs font-extrabold text-lilac-900 truncate">${this.escapeHTML(item.horseName)}</span>
+                              <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${badgeCls} shrink-0">#${item.trimNumber}</span>
+                            </div>
+                            <p class="text-[10px] font-semibold text-lilac-600 truncate">${this.escapeHTML(item.stable)}</p>
+                            ${item.isOverdue
+                              ? `<span class="inline-block px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[9px] font-extrabold">+${item.overdueByDays}d overdue</span>`
+                              : `<span class="inline-block px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">On time</span>`
+                            }
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                    <div class="w-full border-t-2 border-lilac-400 pt-1.5 text-center">
+                      <span class="block text-xs font-extrabold text-lilac-900">${dayLabel}</span>
+                      <span class="block text-[10px] font-semibold text-lilac-500">${yearLabel} (${items.length})</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------------------------------------------------
+         ADD / EDIT / DELETE HORSE & TRIM MODALS
+         --------------------------------------------------------- */
+      openHorseModal(horseId = null) {
+        const stables = [...new Set((this.state.horses || []).map(h => h.stable).filter(Boolean))].sort();
+        document.getElementById('stable-suggestions').innerHTML = stables
+          .map(s => `<option value="${this.escapeHTML(s)}"></option>`).join('');
+
+        if (horseId) {
+          const h = this.state.horses.find(x => x.id === horseId);
+          if (!h) return;
+          document.getElementById('modal-horse-title').textContent = `Edit ${h.name}`;
+          document.getElementById('horse-id').value = h.id;
+          document.getElementById('horse-name').value = h.name;
+          document.getElementById('horse-stable').value = h.stable || '';
+          document.getElementById('horse-owner').value = h.owner || '';
+          document.getElementById('horse-contact').value = h.contact || '';
+          document.getElementById('horse-age').value = h.age;
+          document.getElementById('horse-sex').value = h.sex;
+          document.getElementById('horse-breed').value = h.breed;
+          document.getElementById('horse-cycle-weeks').value = String(h.trimCycleWeeks || 6);
+          document.getElementById('horse-notes').value = h.notes || '';
+        } else {
+          document.getElementById('modal-horse-title').textContent = 'Add New Horse';
+          document.getElementById('form-horse').reset();
+          document.getElementById('horse-id').value = '';
+          document.getElementById('horse-cycle-weeks').value = '6';
+        }
+        this.openModal('modal-horse');
+      },
+
+      saveHorse(e) {
+        e.preventDefault();
+        const id = document.getElementById('horse-id').value;
+        const name = document.getElementById('horse-name').value.trim();
+        const stable = document.getElementById('horse-stable').value.trim() || 'Home Barn';
+        const owner = document.getElementById('horse-owner').value.trim();
+        const contact = document.getElementById('horse-contact').value.trim();
+        const age = Number(document.getElementById('horse-age').value) || 0;
+        const sex = document.getElementById('horse-sex').value;
+        const breed = document.getElementById('horse-breed').value.trim();
+        const trimCycleWeeks = Number(document.getElementById('horse-cycle-weeks').value) || 6;
+        const notes = document.getElementById('horse-notes').value.trim();
+
+        if (!name || !breed) return;
+
+        if (id) {
+          const horse = this.state.horses.find(h => h.id === id);
+          if (horse) {
+            Object.assign(horse, { name, stable, owner, contact, age, sex, breed, trimCycleWeeks, notes });
+          }
+          this.saveState();
+          this.closeModal('modal-horse');
+          if (!document.getElementById('view-horse-detail').classList.contains('hidden')) {
+            this.renderHorseDetail(id);
+          } else {
+            this.renderOverview();
+          }
+          this.showToast(`Updated ${name}`);
+        } else {
+          const newHorse = {
+            id: 'h-' + Date.now(),
+            name,
+            stable,
+            owner,
+            contact,
+            age,
+            sex,
+            breed,
+            trimCycleWeeks,
+            notes,
+            trims: []
+          };
+          this.state.horses.push(newHorse);
+          this.saveState();
+          this.closeModal('modal-horse');
+          this.setView('detail', newHorse.id);
+          this.showToast(`Added ${name} to ${stable}`);
+        }
+      },
+
+      confirmDeleteHorse(horseId) {
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse) return;
+        this.openConfirm(
+          `Delete ${horse.name}?`,
+          `This will permanently remove ${horse.name} and all ${horse.trims.length} logged trim records.`,
+          () => {
+            this.state.horses = this.state.horses.filter(h => h.id !== horseId);
+            this.saveState();
+            this.setView('overview');
+            this.showToast(`Removed ${horse.name}`);
+          }
+        );
+      },
+
+      openTrimModal(horseId, trimId = null) {
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse) return;
+
+        document.getElementById('trim-horse-id').value = horse.id;
+        document.getElementById('modal-trim-subtitle').textContent = `${horse.name} • ${horse.stable || 'Home Barn'}`;
+
+        if (trimId) {
+          const trim = (horse.trims || []).find(t => t.id === trimId);
+          if (!trim) return;
+          document.getElementById('modal-trim-title').textContent = 'Edit Trim Record';
+          document.getElementById('trim-id').value = trim.id;
+          document.getElementById('trim-date').value = trim.date;
+          document.getElementById('trim-hoof-scope').value = trim.hoofScope || 'All 4 Hooves';
+          document.getElementById('trim-notes').value = trim.notes || '';
+          this.draftTrim = {
+            beforePhotos: JSON.parse(JSON.stringify(trim.beforePhotos || createEmptyPhotoSet())),
+            afterPhotos: JSON.parse(JSON.stringify(trim.afterPhotos || createEmptyPhotoSet()))
+          };
+        } else {
+          document.getElementById('modal-trim-title').textContent = `Log Trim #${(horse.trims || []).length + 1}`;
+          document.getElementById('trim-id').value = '';
+          document.getElementById('trim-date').value = new Date().toISOString().split('T')[0];
+          document.getElementById('trim-hoof-scope').value = 'All 4 Hooves';
+          document.getElementById('trim-notes').value = '';
+          this.draftTrim = {
+            beforePhotos: createEmptyPhotoSet(),
+            afterPhotos: createEmptyPhotoSet()
+          };
+        }
+
+        this.switchTrimPhotoStage('before');
+        this.openModal('modal-trim');
+      },
+
+      switchTrimPhotoStage(stage) {
+        this.activePhotoStage = stage;
+        const beforeBtn = document.getElementById('tab-stage-before');
+        const afterBtn = document.getElementById('tab-stage-after');
+        const activeTabCls = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-lilac-900 shadow-2xs';
+        const idleTabCls = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-lilac-700 hover:text-lilac-900';
+
+        beforeBtn.className = stage === 'before' ? activeTabCls : idleTabCls;
+        afterBtn.className = stage === 'after' ? activeTabCls : idleTabCls;
+
+        this.updateDraftPhotoCounts();
+        this.renderTrimPhotoSlotsEditor();
+      },
+
+      updateDraftPhotoCounts() {
+        const countFilled = (set) => PHOTO_SLOTS.filter(s => set[s.key] && set[s.key].img).length;
+        document.getElementById('count-before-photos').textContent = countFilled(this.draftTrim.beforePhotos);
+        document.getElementById('count-after-photos').textContent = countFilled(this.draftTrim.afterPhotos);
+      },
+
+      renderTrimPhotoSlotsEditor() {
+        const stage = this.activePhotoStage;
+        const set = stage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
+        const hoofSlots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
+        const sideSlots = PHOTO_SLOTS.filter(s => s.group === 'side');
+
+        const renderEditorCard = (slot) => {
+          const entry = set[slot.key] || { img: '', desc: '' };
+          return `
+            <div class="rounded-xl border border-lilac-200 bg-lilac-50/60 p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-lilac-900">${slot.label}</span>
+                ${entry.img ? `
+                  <button type="button" onclick="app.clearDraftSlotPhoto('${slot.key}')"
+                    class="text-[11px] font-bold text-rose-600 hover:underline">Remove</button>
+                ` : ''}
+              </div>
+
+              ${entry.img ? `
+                <div class="h-28 rounded-lg overflow-hidden border border-lilac-200 bg-white">
+                  <img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover" />
+                </div>
+              ` : `
+                <label class="h-24 rounded-lg border border-dashed border-lilac-300 hover:border-lilac-500 bg-white flex flex-col items-center justify-center cursor-pointer transition text-center p-2">
+                  <span class="text-xs font-extrabold text-lilac-700">+ Add Picture</span>
+                  <span class="text-[10px] text-lilac-400">Tap to choose photo</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="app.onDraftSlotFileChange(event, '${slot.key}')" />
+                </label>
+              `}
+
+              <input type="text" value="${this.escapeHTML(entry.desc || '')}"
+                oninput="app.onDraftSlotDescChange('${slot.key}', this.value)"
+                placeholder="${slot.placeholder}"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-lilac-200 focus:border-lilac-500 focus:outline-none text-xs text-lilac-900" />
+            </div>
+          `;
+        };
+
+        document.getElementById('trim-photo-slots-editor').innerHTML = `
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">4 Hooves (2&times;2 Grid)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${hoofSlots.map(renderEditorCard).join('')}
+            </div>
+          </div>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">Full Horse Side Views (Optional)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${sideSlots.map(renderEditorCard).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      onDraftSlotFileChange(e, slotKey) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        this.processImageFileToDataURL(file, (dataUrl) => {
+          const set = this.activePhotoStage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
+          if (!set[slotKey]) set[slotKey] = { img: '', desc: '' };
+          set[slotKey].img = dataUrl;
+          this.updateDraftPhotoCounts();
+          this.renderTrimPhotoSlotsEditor();
+        });
+      },
+
+      onDraftSlotDescChange(slotKey, val) {
+        const set = this.activePhotoStage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
+        if (!set[slotKey]) set[slotKey] = { img: '', desc: '' };
+        set[slotKey].desc = val;
+      },
+
+      clearDraftSlotPhoto(slotKey) {
+        const set = this.activePhotoStage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
+        if (set[slotKey]) set[slotKey].img = '';
+        this.updateDraftPhotoCounts();
+        this.renderTrimPhotoSlotsEditor();
+      },
+
+      saveTrim(e) {
+        e.preventDefault();
+        const horseId = document.getElementById('trim-horse-id').value;
+        const trimId = document.getElementById('trim-id').value;
+        const date = document.getElementById('trim-date').value;
+        const hoofScope = document.getElementById('trim-hoof-scope').value;
+        const notes = document.getElementById('trim-notes').value.trim();
+
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse || !date) return;
+
+        if (trimId) {
+          const trim = (horse.trims || []).find(t => t.id === trimId);
+          if (trim) {
+            trim.date = date;
+            trim.hoofScope = hoofScope;
+            trim.notes = notes;
+            trim.beforePhotos = this.draftTrim.beforePhotos;
+            trim.afterPhotos = this.draftTrim.afterPhotos;
+          }
+          this.showToast('Trim record updated');
+        } else {
+          horse.trims.push({
+            id: 't-' + Date.now(),
+            date,
+            hoofScope,
+            notes,
+            beforePhotos: this.draftTrim.beforePhotos,
+            afterPhotos: this.draftTrim.afterPhotos
+          });
+          this.showToast(`Logged trim for ${horse.name}`);
+        }
+
+        this.saveState();
+        this.closeModal('modal-trim');
+        this.setView('detail', horse.id);
+      },
+
+      confirmDeleteTrim(horseId, trimId) {
+        const horse = this.state.horses.find(h => h.id === horseId);
+        if (!horse) return;
+        this.openConfirm(
+          'Delete Trim Record?',
+          'This will permanently delete this trim entry and its photos.',
+          () => {
+            horse.trims = (horse.trims || []).filter(t => t.id !== trimId);
+            this.saveState();
+            this.renderHorseDetail(horseId);
+            this.showToast('Trim deleted');
+          }
+        );
+      },
+
+      /* ---------------------------------------------------------
+         EXPORT / IMPORT / SAMPLE RESET
+         --------------------------------------------------------- */
+      exportData() {
+        const filename = `trim-on-track-backup-${new Date().toISOString().split('T')[0]}.json`;
+        this.triggerFileDownload(filename, JSON.stringify(this.state, null, 2), 'application/json');
+        this.showToast('JSON backup downloaded');
+      },
+
+      importData(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const migrated = this.normalizeImportedState(parsed);
+            this.state = migrated;
+            this.saveState();
+            this.updateUserHeaderUI();
+            this.closeModal('modal-settings');
+            this.setView('overview');
+            this.showToast(`Loaded & migrated ${migrated.horses.length} horses from backup`);
+          } catch (err) {
+            this.showToast('Could not read backup file. Please select a valid JSON backup.');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        reader.readAsText(file);
+      },
+
+      confirmResetSampleData() {
+        this.openConfirm(
+          'Reload Sample Horses?',
+          'This will replace your current horses with the built-in sample herd.',
+          () => {
+            this.state = buildDefaultState();
+            this.saveState();
+            this.updateUserHeaderUI();
+            this.closeModal('modal-settings');
+            this.setView('overview');
+            this.showToast('Sample herd loaded');
+          }
+        );
+      },
+
+      confirmClearAllData() {
+        this.openConfirm(
+          'Clear All Data?',
+          'This will remove all horses and trim records from this browser.',
+          () => {
+            this.state = {
+              userName: this.state.userName || 'Jennifer',
+              statusFilter: 'ALL',
+              stableFilter: 'ALL',
+              horses: []
+            };
+            this.saveState();
+            this.closeModal('modal-settings');
+            this.setView('overview');
+            this.showToast('All data cleared');
+          }
+        );
+      },
+
+      /* ---------------------------------------------------------
+         MODAL, CONFIRMATION, TOAST & ESCAPING HELPERS
+         --------------------------------------------------------- */
+      openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      },
+
+      closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      },
+
+      openConfirm(title, message, onProceed) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        const btn = document.getElementById('confirm-proceed-btn');
+        btn.onclick = () => {
+          this.closeModal('modal-confirm');
+          onProceed();
+        };
+        this.openModal('modal-confirm');
+      },
+
+      showToast(message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'bg-lilac-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg border border-lilac-700 transition-opacity duration-300';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 320);
+        }, 3200);
+      },
+
+      escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>
