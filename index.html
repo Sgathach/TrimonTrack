@@ -386,12 +386,12 @@
           <h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Statistics &amp; Analytics</h2>
           <p class="text-xs text-lilac-600">Search completed trims and training records across horses, dates, notes and photo captions.</p>
         </div>
-        <button type="button" id="stats-toggle-filters-btn" onclick="app.toggleStatsFilterDrawer()"
+        <button type="button" id="stats-toggle-filters-btn" onclick="app.toggleStatsFilterDrawer()" aria-expanded="false" aria-controls="stats-filters-drawer"
           class="px-3 py-2 rounded-xl bg-white hover:bg-lilac-50 text-lilac-800 border border-lilac-200 text-xs font-extrabold shadow-2xs flex items-center gap-1.5 shrink-0">
-          <svg class="w-3.5 h-3.5 text-lilac-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/>
+          <span>Filters</span>
+          <svg id="stats-filters-chevron" class="w-4 h-4 text-lilac-600 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="m6 9 6 6 6-6"/>
           </svg>
-          <span id="stats-toggle-filters-label">Hide Filters</span>
         </button>
       </div>
 
@@ -404,7 +404,7 @@
       </div>
 
       <!-- Collapsible Filter Controls Card -->
-      <div id="stats-filters-drawer" class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-3">
+      <div id="stats-filters-drawer" class="hidden bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-3">
         <!-- Top Row: Date Range + Presets -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end pb-2.5 border-b border-lilac-100">
           <div>
@@ -1725,7 +1725,7 @@
       expandedHorseCardIds: {},
       allHorsesExpanded: false,
       statsSelectedSexes: [],
-      statsFiltersExpanded: true,
+      statsFiltersExpanded: false,
       statsViewMode: 'summary',
       statsCompactSort: 'newest',
       expandedStatsMonths: {},
@@ -2692,7 +2692,7 @@ const renderBubblePill = (ev) => {
          VIEW 2: HORSE DETAIL PROFILE & COMPACT BEFORE/AFTER PHOTO GRIDS
          --------------------------------------------------------- */
       renderHorseDetail(horseId) {
-        const horse = this.state.horses.find(h => h.id === horseId);
+        const horse = this.state.horses.find(h => String(h.id) === String(horseId));
         if (!horse) {
           this.setView('overview');
           return;
@@ -2932,7 +2932,7 @@ const renderBubblePill = (ev) => {
       },
 
       openLightbox(horseId, trimId, stage, slotKey) {
-        const horse = this.state.horses.find(h => h.id === horseId);
+        const horse = this.state.horses.find(h => String(h.id) === String(horseId));
         if (!horse) return;
         const trim = (horse.trims || []).find(t => t.id === trimId);
         if (!trim) return;
@@ -3005,7 +3005,7 @@ const renderBubblePill = (ev) => {
         if (!horseSel || !trimSel) return;
         const horses = (this.state.horses || []).filter(h => ((h.stable || 'Home Barn').trim() || 'Home Barn') === stable).slice().sort((a,b) => a.name.localeCompare(b.name));
         horseSel.innerHTML = horses.length ? horses.map(h => `<option value="${this.escapeHTML(h.id)}">${this.escapeHTML(h.name)}</option>`).join('') : '<option value="">No horses at this stable</option>';
-        const selectedHorse = horses.find(h => h.id === preferredHorseId) || horses[0];
+        const selectedHorse = horses.find(h => preferredHorseId != null && String(h.id) === String(preferredHorseId)) || horses[0];
         if (!selectedHorse) {
           trimSel.innerHTML = '<option value="">No trims available</option>';
           return;
@@ -3013,14 +3013,14 @@ const renderBubblePill = (ev) => {
         horseSel.value = selectedHorse.id;
         const trims = this.getSortedTrims(selectedHorse);
         trimSel.innerHTML = trims.length ? trims.map((t,idx) => `<option value="${this.escapeHTML(t.id)}">Trim #${idx+1} (${this.formatPrettyDate(t.date)})</option>`).join('') : '<option value="">No trims available</option>';
-        if (trims.length) trimSel.value = (trims.find(t => t.id === preferredTrimId) || trims[0]).id;
+        if (trims.length) trimSel.value = (trims.find(t => preferredTrimId != null && String(t.id) === String(preferredTrimId)) || trims[0]).id;
       },
 
       onCompareStableChange(side) {
         this.populateCompareSide(side);
         if (side === 'right') this.compareRightCustomized = true;
         if (side === 'left' && !this.compareRightCustomized) {
-          const leftHorse = this.state.horses.find(h => h.id === document.getElementById('compare-left-horse').value);
+          const leftHorse = this.state.horses.find(h => String(h.id) === String(document.getElementById('compare-left-horse').value));
           if (leftHorse) {
             document.getElementById('compare-right-stable').value = (leftHorse.stable || 'Home Barn').trim() || 'Home Barn';
             this.populateCompareSide('right', leftHorse.id);
@@ -3033,9 +3033,11 @@ const renderBubblePill = (ev) => {
       },
 
       onCompareHorseChange(side) {
-        this.populateCompareSide(side);
+        // Preserve the horse the user just selected while rebuilding its trim options.
+        const selectedHorseId = document.getElementById(`compare-${side}-horse`)?.value || null;
+        this.populateCompareSide(side, selectedHorseId);
         if (side === 'left' && !this.compareRightCustomized) {
-          const leftHorse = this.state.horses.find(h => h.id === document.getElementById('compare-left-horse').value);
+          const leftHorse = this.state.horses.find(h => String(h.id) === String(document.getElementById('compare-left-horse').value));
           if (leftHorse) {
             document.getElementById('compare-right-stable').value = (leftHorse.stable || 'Home Barn').trim() || 'Home Barn';
             this.populateCompareSide('right', leftHorse.id);
@@ -3059,7 +3061,7 @@ const renderBubblePill = (ev) => {
           const trimId = document.getElementById(`compare-${side}-trim`)?.value;
           const horse = (this.state.horses || []).find(h => h.id === horseId);
           const trims = horse ? this.getSortedTrims(horse) : [];
-          const index = trims.findIndex(t => t.id === trimId);
+          const index = trims.findIndex(t => String(t.id) === String(trimId));
           return horse && index >= 0 ? { horse, trim: trims[index], number: index + 1 } : null;
         };
         const left = getSelection('left');
@@ -3089,6 +3091,14 @@ const renderBubblePill = (ev) => {
          VIEW 4: STATISTICS & TIMELINE ANALYTICS (MOBILE-SCALABLE)
          --------------------------------------------------------- */
       initStatisticsView() {
+        const drawer = document.getElementById('stats-filters-drawer');
+        const collapsedBar = document.getElementById('stats-collapsed-summary');
+        const toggleButton = document.getElementById('stats-toggle-filters-btn');
+        const chevron = document.getElementById('stats-filters-chevron');
+        drawer?.classList.toggle('hidden', !this.statsFiltersExpanded);
+        collapsedBar?.classList.toggle('hidden', this.statsFiltersExpanded);
+        toggleButton?.setAttribute('aria-expanded', String(this.statsFiltersExpanded));
+        chevron?.classList.toggle('rotate-180', this.statsFiltersExpanded);
         const horses = this.state.horses || [];
         const owners = [...new Set(horses.map(h => (h.owner || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
         const stables = [...new Set(horses.map(h => (h.stable || 'Home Barn').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -3127,17 +3137,18 @@ const renderBubblePill = (ev) => {
         this.statsFiltersExpanded = !this.statsFiltersExpanded;
         const drawer = document.getElementById('stats-filters-drawer');
         const collapsedBar = document.getElementById('stats-collapsed-summary');
-        const label = document.getElementById('stats-toggle-filters-label');
+        const button = document.getElementById('stats-toggle-filters-btn');
+        const chevron = document.getElementById('stats-filters-chevron');
 
         if (this.statsFiltersExpanded) {
           drawer.classList.remove('hidden');
           collapsedBar.classList.add('hidden');
-          label.textContent = 'Hide Filters';
         } else {
           drawer.classList.add('hidden');
           collapsedBar.classList.remove('hidden');
-          label.textContent = 'Show Filters';
         }
+        button?.setAttribute('aria-expanded', String(this.statsFiltersExpanded));
+        chevron?.classList.toggle('rotate-180', this.statsFiltersExpanded);
       },
 
       setStatsViewMode(mode) {
@@ -3820,7 +3831,7 @@ const renderBubblePill = (ev) => {
       },
 
       confirmDeleteHorse(horseId) {
-        const horse = this.state.horses.find(h => h.id === horseId);
+        const horse = this.state.horses.find(h => String(h.id) === String(horseId));
         if (!horse) return;
         this.openConfirm(
           `Delete ${horse.name}?`,
@@ -3835,7 +3846,7 @@ const renderBubblePill = (ev) => {
       },
 
       openTrimModal(horseId, trimId = null) {
-        const horse = this.state.horses.find(h => h.id === horseId);
+        const horse = this.state.horses.find(h => String(h.id) === String(horseId));
         if (!horse) return;
 
         document.getElementById('trim-horse-id').value = horse.id;
@@ -4112,7 +4123,7 @@ const renderBubblePill = (ev) => {
         const hoofScope = document.getElementById('trim-hoof-scope').value;
         const notes = document.getElementById('trim-notes').value.trim();
 
-        const horse = this.state.horses.find(h => h.id === horseId);
+        const horse = this.state.horses.find(h => String(h.id) === String(horseId));
         if (!horse || !date) return;
 
         if (trimId) {
@@ -4143,7 +4154,7 @@ const renderBubblePill = (ev) => {
       },
 
       confirmDeleteTrim(horseId, trimId) {
-        const horse = this.state.horses.find(h => h.id === horseId);
+        const horse = this.state.horses.find(h => String(h.id) === String(horseId));
         if (!horse) return;
         this.openConfirm(
           'Delete Trim Record?',
