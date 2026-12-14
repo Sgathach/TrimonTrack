@@ -272,71 +272,39 @@
           <div id="home-training-records" class="hidden border-t border-lilac-100 p-3 space-y-3"><div class="flex flex-wrap gap-1.5"><button onclick="app.setHomeTrainingRecordFilter('all')" id="home-trainings-filter-all" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-500 text-white">All</button><button onclick="app.setHomeTrainingRecordFilter('upcoming')" id="home-trainings-filter-upcoming" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-100 text-lilac-700">Upcoming</button><button onclick="app.setHomeTrainingRecordFilter('completed')" id="home-trainings-filter-completed" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-100 text-lilac-700">Completed</button></div><div id="home-training-record-list" class="space-y-2 max-h-[420px] overflow-y-auto overscroll-contain pr-1"></div></div>
         </div>
       </section>
-    <!-- =========================================================
-         VIEW 3: SIDE-BY-SIDE TRIM COMPARISON
-         ========================================================= -->
-    <section id="compare-trims-panel" class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-4">
-      <div>
-        <h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Compare Trims Side by Side</h2>
-        <p class="text-xs text-lilac-600">Compare any two trims (e.g., Trim 1 vs Trim 2, or Trim 1 vs Trim 4) side by side.</p>
-      </div>
-
-      <!-- Comparison Selectors Card -->
-      <div class="bg-white rounded-2xl border border-lilac-200 p-4 shadow-card grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stable</label>
-          <select id="compare-stable-select" onchange="app.onCompareStableChange()"
-            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Horse</label>
-          <select id="compare-horse-select" onchange="app.onCompareHorseChange()"
-            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Left Trim (Baseline)</label>
-          <select id="compare-left-trim" onchange="app.renderComparison()"
-            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-lilac-900">
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Right Trim (Compare)</label>
-          <select id="compare-right-trim" onchange="app.renderComparison()"
-            class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-semibold text-lilac-900">
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stage</label>
-          <select id="compare-stage-filter" onchange="app.renderComparison()"
-            class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
-            <option value="both">Both Before &amp; After</option>
-            <option value="after">After Trim Only</option>
-            <option value="before">Before Trim Only</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label>
-          <select id="compare-slot-filter" onchange="app.renderComparison()"
-            class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
-            <option value="all">All 6 Photo Views</option>
-            <option value="hooves">4 Hooves Only (FL, FR, HL, HR)</option>
-            <option value="fl">Front Left (FL)</option>
-            <option value="fr">Front Right (FR)</option>
-            <option value="bl">Hind Left (HL)</option>
-            <option value="br">Hind Right (HR)</option>
-            <option value="leftSide">Left Side (Full Horse)</option>
-            <option value="rightSide">Right Side (Full Horse)</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Comparison Output Container -->
-      <div id="compare-output-container">
-        <!-- Populated by JS -->
-      </div>
+      <button type="button" onclick="app.setView('compare')" class="w-full bg-periwinkle-50 hover:bg-periwinkle-100 border border-periwinkle-200 rounded-2xl p-4 flex items-center gap-3 text-left transition">
+        <span class="w-10 h-10 rounded-xl bg-white text-periwinkle-700 flex items-center justify-center shrink-0"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6v6H4zM14 5h6v6h-6zM4 15h6v5H4zM14 15h6v5h-6z"/><path d="M10 8h4M7 11v4m10-4v4"/></svg></span>
+        <span class="min-w-0"><span class="block text-sm font-extrabold text-lilac-900">Compare Trims</span><span class="block text-xs text-lilac-600">Compare two trims from the same horse or different horses.</span></span>
+        <svg class="w-5 h-5 ml-auto text-lilac-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
     </section>
+
+    <section id="view-compare" class="hidden space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div><h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Compare Trims</h2><p class="text-xs text-lilac-600">Choose any two trim records, including trims from different horses.</p></div>
+        <button type="button" onclick="app.setView('trim-training')" class="shrink-0 px-3 py-2 rounded-xl bg-white border border-lilac-200 text-xs font-bold text-lilac-700 hover:bg-lilac-50">Back</button>
+      </div>
+      <section id="compare-trims-panel" class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-lilac-200 bg-lilac-50/50 p-3 space-y-2">
+            <h3 class="text-sm font-extrabold text-lilac-900">Left Trim</h3>
+            <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stable</label><select id="compare-left-stable" onchange="app.onCompareStableChange('left')" class="w-full px-3 py-2 rounded-xl bg-white border border-lilac-200 text-xs sm:text-sm font-bold text-lilac-900"></select></div>
+            <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Horse</label><select id="compare-left-horse" onchange="app.onCompareHorseChange('left')" class="w-full px-3 py-2 rounded-xl bg-white border border-lilac-200 text-xs sm:text-sm font-bold text-lilac-900"></select></div>
+            <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Trim</label><select id="compare-left-trim" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-white border border-lilac-200 text-xs sm:text-sm font-semibold text-lilac-900"></select></div>
+          </div>
+          <div class="rounded-2xl border border-periwinkle-200 bg-periwinkle-50/50 p-3 space-y-2">
+            <h3 class="text-sm font-extrabold text-lilac-900">Right Trim</h3>
+            <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stable</label><select id="compare-right-stable" onchange="app.onCompareStableChange('right')" class="w-full px-3 py-2 rounded-xl bg-white border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"></select></div>
+            <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Horse</label><select id="compare-right-horse" onchange="app.onCompareHorseChange('right')" class="w-full px-3 py-2 rounded-xl bg-white border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"></select></div>
+            <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Trim</label><select id="compare-right-trim" onchange="app.onCompareTrimChange('right')" class="w-full px-3 py-2 rounded-xl bg-white border border-periwinkle-200 text-xs sm:text-sm font-semibold text-lilac-900"></select></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stage</label><select id="compare-stage-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="both">Before &amp; After</option><option value="after">After Trim Only</option><option value="before">Before Trim Only</option></select></div>
+          <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label><select id="compare-slot-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="all">All 6 Photo Views</option><option value="hooves">4 Hooves Only (FL, FR, HL, HR)</option><option value="fl">Front Left (FL)</option><option value="fr">Front Right (FR)</option><option value="bl">Hind Left (HL)</option><option value="br">Hind Right (HR)</option><option value="leftSide">Left Side (Full Horse)</option><option value="rightSide">Right Side (Full Horse)</option></select></div>
+        </div>
+        <div id="compare-output-container"></div>
+      </section>
     </section>
 
     <!-- HORSE DIRECTORY: dedicated searchable list -->
@@ -959,7 +927,7 @@
   <div id="modal-settings" class="fixed inset-0 z-40 hidden bg-lilac-900/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl border border-lilac-200 shadow-xl w-full max-w-md p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-lilac-100 pb-3">
-        <h3 class="text-lg font-extrabold text-lilac-900">Barn Settings, App Install &amp; Backup</h3>
+        <h3 class="text-lg font-extrabold text-lilac-900">Barn Settings &amp; Backup</h3>
         <button type="button" onclick="app.closeModal('modal-settings')" class="w-8 h-8 rounded-lg hover:bg-lilac-100 text-lilac-600 font-bold">&times;</button>
       </div>
 
@@ -977,31 +945,6 @@
           </button>
         </div>
       </form>
-
-      <!-- Chrome App Install & GitHub icon.png Section -->
-      <div class="border-t border-lilac-100 pt-3.5 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700">Install as Standalone App (Chrome)</span>
-          <button type="button" id="settings-install-btn" onclick="app.triggerPwaInstall()"
-            class="px-3 py-1.5 rounded-xl bg-periwinkle-500 hover:bg-periwinkle-600 text-white text-xs font-extrabold shadow-2xs transition">
-            Install App
-          </button>
-        </div>
-        <div class="bg-lilac-50/90 border border-lilac-200 rounded-xl p-3 text-[11px] text-lilac-800 space-y-1.5 leading-relaxed">
-          <p><strong>1. App Logo (`icon.png`):</strong> Upload your square logo file named <code class="px-1 py-0.5 rounded bg-white border border-lilac-200 font-mono">icon.png</code> to the exact same GitHub folder as <code class="px-1 py-0.5 rounded bg-white border border-lilac-200 font-mono">index.html</code>.</p>
-          <p><strong>2. Chrome Standalone Install:</strong> Open your GitHub Pages link in Chrome, tap <strong>Install App</strong> above (or Chrome menu <strong>&vellip; &rarr; Install app / Add to Home screen &rarr; Install</strong>). For guaranteed standalone mode across all Android/Chrome versions, you can also download the companion PWA files below into your GitHub repo:</p>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" onclick="app.downloadCompanionManifest()"
-              class="px-2.5 py-1 rounded-lg bg-white hover:bg-lilac-100 text-lilac-800 border border-lilac-200 font-bold">
-              Download manifest.json
-            </button>
-            <button type="button" onclick="app.downloadCompanionSW()"
-              class="px-2.5 py-1 rounded-lg bg-white hover:bg-lilac-100 text-lilac-800 border border-lilac-200 font-bold">
-              Download sw.js
-            </button>
-          </div>
-        </div>
-      </div>
 
       <div class="border-t border-lilac-100 pt-3.5 space-y-2.5">
         <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700 block">Backup &amp; Sample Data</span>
@@ -2003,11 +1946,6 @@
       },
 
       setView(viewName, horseId = null, skipPushState = false) {
-        const openingCompare = viewName === 'compare';
-        if (openingCompare) {
-          this.comparePreselectedHorseId = horseId || null;
-          viewName = 'trim-training';
-        }
         this.currentView = viewName;
         if (horseId) this.activeHorseId = horseId;
 
@@ -2022,6 +1960,7 @@
           detail: 'view-horse-detail',
           horses: 'view-horses',
           'trim-training': 'view-trim-training',
+          compare: 'view-compare',
           statistics: 'view-statistics'
         };
 
@@ -2039,20 +1978,17 @@
         const bStats = document.getElementById('bnav-statistics');
         if (bOverview) bOverview.className = viewName === 'overview' ? navActiveCls : navIdleCls;
         if (bHorses) bHorses.className = (viewName === 'horses' || viewName === 'detail') ? navActiveCls : navIdleCls;
-        if (bTrimTraining) bTrimTraining.className = viewName === 'trim-training' ? navActiveCls : navIdleCls;
+        if (bTrimTraining) bTrimTraining.className = (viewName === 'trim-training' || viewName === 'compare') ? navActiveCls : navIdleCls;
         if (bStats) bStats.className = viewName === 'statistics' ? navActiveCls : navIdleCls;
 
         if (viewName === 'overview') this.renderOverview();
         else if (viewName === 'horses') this.renderHorseDirectory();
-        else if (viewName === 'trim-training') this.renderTrimTrainingView(this.comparePreselectedHorseId);
+        else if (viewName === 'trim-training') this.renderTrimTrainingView();
+        else if (viewName === 'compare') this.initComparisonView();
         else if (viewName === 'detail') this.renderHorseDetail(this.activeHorseId);
         else if (viewName === 'statistics') this.initStatisticsView();
 
-        if (openingCompare) {
-          document.getElementById('compare-trims-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       },
 
       /* Dedicated horse directory */
@@ -2112,7 +2048,7 @@
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();app.setView('detail','${h.id}');}"
             class="bg-white rounded-2xl border border-lilac-200 shadow-2xs p-3.5 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:border-lilac-400 hover:shadow-sm transition focus:outline-none focus:ring-2 focus:ring-lilac-300">
             <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h3 class="font-extrabold text-lilac-900">${this.escapeHTML(h.name)}</h3><span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${toneCls}">${this.escapeHTML(m.statusLabel)}</span></div>
-            <p class="text-[11px] text-lilac-500 mt-0.5">${this.escapeHTML(h.stable||'Home Barn')} · ${this.escapeHTML(h.breed||'Breed not set')} · ${m.trimCount} completed trim${m.trimCount===1?'':'s'}</p>
+            <div class="mt-1 flex items-center gap-2 min-w-0"><p class="text-[11px] text-lilac-500 min-w-0 flex-1 truncate">${this.escapeHTML(h.stable||'Home Barn')} · ${this.escapeHTML(h.breed||'Breed not set')}</p><span class="shrink-0 text-xs sm:text-sm font-extrabold text-lilac-700 tabular-nums">${m.trimCount} completed trim${m.trimCount===1?'':'s'}</span></div>
             <p class="text-xs text-lilac-700 mt-1">Last trim: <strong>${last}</strong> · Next estimated due: <strong>${next}</strong> · ${dueText}</p></div>
             <div class="flex gap-2"><button type="button" onclick="event.stopPropagation();app.openTrimModal('${h.id}')" class="px-3 py-2 rounded-xl bg-lilac-500 text-white text-xs font-extrabold">+ Trim</button></div>
           </article>`;
@@ -2565,10 +2501,8 @@ const renderBubblePill = (ev) => {
         this.renderHomeRecordLists();
       },
 
-      renderTrimTrainingView(preselectedHorseId = null) {
+      renderTrimTrainingView() {
         this.renderHomeRecordLists();
-        this.initComparisonView(preselectedHorseId || null);
-        this.comparePreselectedHorseId = null;
       },
 
       openTrimFromHome() {
@@ -3036,144 +2970,119 @@ const renderBubblePill = (ev) => {
       /* ---------------------------------------------------------
          VIEW 3: SIDE-BY-SIDE TRIM COMPARISON
          --------------------------------------------------------- */
-      initComparisonView(preselectedHorseId = null) {
-        const horses = this.state.horses || [];
-        const stableSel = document.getElementById('compare-stable-select');
-        const horseSel = document.getElementById('compare-horse-select');
-        if (!stableSel || !horseSel) return;
+      initComparisonView() {
+        const horses = (this.state.horses || []).slice().sort((a,b) => a.name.localeCompare(b.name));
+        const stableNames = [...new Set(horses.map(h => (h.stable || 'Home Barn').trim() || 'Home Barn'))].sort((a,b) => a.localeCompare(b));
+        ['left','right'].forEach(side => {
+          const sel = document.getElementById(`compare-${side}-stable`);
+          if (sel) sel.innerHTML = stableNames.map(st => `<option value="${this.escapeHTML(st)}">${this.escapeHTML(st)}</option>`).join('') || '<option value="">No stables</option>';
+        });
         if (!horses.length) {
-          stableSel.innerHTML = '<option value="">No stables available</option>';
-          horseSel.innerHTML = '<option value="">No horses available</option>';
-          document.getElementById('compare-output-container').innerHTML = '<div class="bg-white rounded-2xl border border-lilac-200 p-8 text-center text-sm font-bold text-lilac-700">Add a horse and at least two trims to compare side by side.</div>';
+          ['left','right'].forEach(side => {
+            ['horse','trim'].forEach(kind => { const el=document.getElementById(`compare-${side}-${kind}`); if(el) el.innerHTML='<option value="">No records available</option>'; });
+          });
+          document.getElementById('compare-output-container').innerHTML = '<div class="rounded-xl bg-lilac-50 p-5 text-center text-sm text-lilac-600">Add horses and trim records to start comparing.</div>';
           return;
         }
-        const stableNames = [...new Set(horses.map(h => (h.stable || 'Home Barn').trim() || 'Home Barn'))].sort((a,b) => a.localeCompare(b));
-        const preselected = horses.find(h => h.id === preselectedHorseId);
-        const currentStable = stableNames.includes(stableSel.value) ? stableSel.value : stableNames[0];
-        const selectedStable = preselected ? ((preselected.stable || 'Home Barn').trim() || 'Home Barn') : currentStable;
-        stableSel.innerHTML = stableNames.map(st => `<option value="${this.escapeHTML(st)}">${this.escapeHTML(st)}</option>`).join('');
-        stableSel.value = selectedStable;
-        this.populateCompareHorses(preselectedHorseId || null);
+        const firstHorse = horses[0];
+        const firstStable = (firstHorse.stable || 'Home Barn').trim() || 'Home Barn';
+        document.getElementById('compare-left-stable').value = firstStable;
+        this.populateCompareSide('left', firstHorse.id, null);
+        // By default, the right-hand selection mirrors the left horse and stable.
+        document.getElementById('compare-right-stable').value = firstStable;
+        this.populateCompareSide('right', firstHorse.id, null);
+        const leftTrims = this.getSortedTrims(firstHorse);
+        const rightTrim = leftTrims.length > 1 ? leftTrims[1] : leftTrims[0];
+        if (rightTrim) document.getElementById('compare-right-trim').value = rightTrim.id;
+        this.compareRightCustomized = false;
+        this.renderComparison();
       },
 
-      onCompareStableChange() { this.populateCompareHorses(null); },
-
-      populateCompareHorses(preselectedHorseId = null) {
-        const stable = document.getElementById('compare-stable-select')?.value;
-        const horseSel = document.getElementById('compare-horse-select');
-        if (!horseSel) return;
+      populateCompareSide(side, preferredHorseId = null, preferredTrimId = null) {
+        const stable = document.getElementById(`compare-${side}-stable`)?.value;
+        const horseSel = document.getElementById(`compare-${side}-horse`);
+        const trimSel = document.getElementById(`compare-${side}-trim`);
+        if (!horseSel || !trimSel) return;
         const horses = (this.state.horses || []).filter(h => ((h.stable || 'Home Barn').trim() || 'Home Barn') === stable).slice().sort((a,b) => a.name.localeCompare(b.name));
         horseSel.innerHTML = horses.length ? horses.map(h => `<option value="${this.escapeHTML(h.id)}">${this.escapeHTML(h.name)}</option>`).join('') : '<option value="">No horses at this stable</option>';
-        if (preselectedHorseId && horses.some(h => h.id === preselectedHorseId)) horseSel.value = preselectedHorseId;
-        this.onCompareHorseChange();
-      },
-
-      onCompareHorseChange() {
-        const horseId = document.getElementById('compare-horse-select')?.value;
-        const horse = this.state.horses.find(h => h.id === horseId);
-        const leftSel = document.getElementById('compare-left-trim');
-        const rightSel = document.getElementById('compare-right-trim');
-        if (!horse) {
-          leftSel.innerHTML = '<option value="">No trims available</option>';
-          rightSel.innerHTML = '<option value="">No trims available</option>';
-          document.getElementById('compare-output-container').innerHTML = '<div class="rounded-xl bg-lilac-50 p-4 text-center text-xs text-lilac-600">Choose a horse with trim records to compare.</div>';
+        const selectedHorse = horses.find(h => h.id === preferredHorseId) || horses[0];
+        if (!selectedHorse) {
+          trimSel.innerHTML = '<option value="">No trims available</option>';
           return;
         }
-        const sorted = this.getSortedTrims(horse);
-        const optionsHTML = sorted.map((t, idx) => `<option value="${t.id}">Trim #${idx + 1} (${this.formatPrettyDate(t.date)})</option>`).join('');
-        leftSel.innerHTML = optionsHTML || '<option value="">No trims available</option>';
-        rightSel.innerHTML = optionsHTML || '<option value="">No trims available</option>';
-        if (sorted.length >= 2) { leftSel.value = sorted[0].id; rightSel.value = sorted[sorted.length - 1].id; }
-        else if (sorted.length === 1) { leftSel.value = sorted[0].id; rightSel.value = sorted[0].id; }
+        horseSel.value = selectedHorse.id;
+        const trims = this.getSortedTrims(selectedHorse);
+        trimSel.innerHTML = trims.length ? trims.map((t,idx) => `<option value="${this.escapeHTML(t.id)}">Trim #${idx+1} (${this.formatPrettyDate(t.date)})</option>`).join('') : '<option value="">No trims available</option>';
+        if (trims.length) trimSel.value = (trims.find(t => t.id === preferredTrimId) || trims[0]).id;
+      },
+
+      onCompareStableChange(side) {
+        this.populateCompareSide(side);
+        if (side === 'right') this.compareRightCustomized = true;
+        if (side === 'left' && !this.compareRightCustomized) {
+          const leftHorse = this.state.horses.find(h => h.id === document.getElementById('compare-left-horse').value);
+          if (leftHorse) {
+            document.getElementById('compare-right-stable').value = (leftHorse.stable || 'Home Barn').trim() || 'Home Barn';
+            this.populateCompareSide('right', leftHorse.id);
+            const lTrims = this.getSortedTrims(leftHorse);
+            const rightDefault = lTrims.length > 1 ? lTrims[1] : lTrims[0];
+            if (rightDefault) document.getElementById('compare-right-trim').value = rightDefault.id;
+          }
+        }
+        this.renderComparison();
+      },
+
+      onCompareHorseChange(side) {
+        this.populateCompareSide(side);
+        if (side === 'left' && !this.compareRightCustomized) {
+          const leftHorse = this.state.horses.find(h => h.id === document.getElementById('compare-left-horse').value);
+          if (leftHorse) {
+            document.getElementById('compare-right-stable').value = (leftHorse.stable || 'Home Barn').trim() || 'Home Barn';
+            this.populateCompareSide('right', leftHorse.id);
+            const lTrims = this.getSortedTrims(leftHorse);
+            const rightDefault = lTrims.length > 1 ? lTrims[1] : lTrims[0];
+            if (rightDefault) document.getElementById('compare-right-trim').value = rightDefault.id;
+          }
+        }
+        if (side === 'right') this.compareRightCustomized = true;
+        this.renderComparison();
+      },
+
+      onCompareTrimChange(side) {
+        if (side === 'right') this.compareRightCustomized = true;
         this.renderComparison();
       },
 
       renderComparison() {
-        const horseId = document.getElementById('compare-horse-select').value;
-        const leftId = document.getElementById('compare-left-trim').value;
-        const rightId = document.getElementById('compare-right-trim').value;
-        const stageFilter = document.getElementById('compare-stage-filter').value;
-        const slotFilter = document.getElementById('compare-slot-filter').value;
+        const getSelection = side => {
+          const horseId = document.getElementById(`compare-${side}-horse`)?.value;
+          const trimId = document.getElementById(`compare-${side}-trim`)?.value;
+          const horse = (this.state.horses || []).find(h => h.id === horseId);
+          const trims = horse ? this.getSortedTrims(horse) : [];
+          const index = trims.findIndex(t => t.id === trimId);
+          return horse && index >= 0 ? { horse, trim: trims[index], number: index + 1 } : null;
+        };
+        const left = getSelection('left');
+        const right = getSelection('right');
+        const stageFilter = document.getElementById('compare-stage-filter')?.value || 'both';
+        const slotFilter = document.getElementById('compare-slot-filter')?.value || 'all';
         const container = document.getElementById('compare-output-container');
-
-        const horse = this.state.horses.find(h => h.id === horseId);
-        if (!horse) return;
-        const sorted = this.getSortedTrims(horse);
-        if (sorted.length === 0) {
-          container.innerHTML = `<div class="bg-white rounded-2xl border border-lilac-200 p-6 text-center text-xs font-bold text-lilac-600">No trims logged for ${this.escapeHTML(horse.name)} yet.</div>`;
+        if (!left || !right) {
+          container.innerHTML = '<div class="rounded-xl bg-lilac-50 p-4 text-center text-xs text-lilac-600">Choose two trim records that have been logged.</div>';
           return;
         }
-
-        const leftIdx = sorted.findIndex(t => t.id === leftId);
-        const rightIdx = sorted.findIndex(t => t.id === rightId);
-        const leftTrim = sorted[leftIdx >= 0 ? leftIdx : 0];
-        const rightTrim = sorted[rightIdx >= 0 ? rightIdx : sorted.length - 1];
-
-        let slotsToRender = PHOTO_SLOTS;
-        if (slotFilter === 'hooves') slotsToRender = PHOTO_SLOTS.filter(s => s.group === 'hoof');
-        else if (slotFilter !== 'all') slotsToRender = PHOTO_SLOTS.filter(s => s.key === slotFilter);
-
-        const stagesToRender = stageFilter === 'both' ? ['before', 'after'] : [stageFilter];
-
-        const renderTrimSummaryHeader = (trim, num) => `
-          <div class="bg-lilac-50/90 rounded-xl p-3 border border-lilac-200 space-y-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="px-2 py-0.5 rounded bg-lilac-500 text-white text-xs font-extrabold">Trim #${num}</span>
-              <span class="text-xs font-extrabold text-lilac-900">${this.formatPrettyDate(trim.date)}</span>
-            </div>
-            <p class="text-xs text-lilac-700">${trim.notes ? this.escapeHTML(trim.notes) : '<span class="italic text-lilac-400">No notes</span>'}</p>
-          </div>
-        `;
-
-        const renderPhotoCell = (trim, stage, slot) => {
-          const set = stage === 'before' ? (trim.beforePhotos || {}) : (trim.afterPhotos || {});
-          const entry = set[slot.key] || { img: '', desc: '' };
-          if (!entry.img) {
-            return `
-              <div class="h-32 sm:h-40 rounded-xl border border-dashed border-lilac-200 bg-lilac-50/50 flex flex-col items-center justify-center text-center p-2">
-                <span class="text-[11px] font-bold text-lilac-500">${slot.label}</span>
-                <span class="text-[10px] text-lilac-400">No ${stage} photo</span>
-              </div>
-            `;
-          }
-          return `
-            <div onclick="app.openLightbox('${horse.id}', '${trim.id}', '${stage}', '${slot.key}')"
-              class="rounded-xl overflow-hidden border border-lilac-200 bg-white cursor-pointer group">
-              <div class="h-32 sm:h-40 bg-lilac-100 overflow-hidden">
-                <img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover group-hover:scale-105 transition" />
-              </div>
-              ${entry.desc ? `<p class="px-2.5 py-1.5 text-[11px] text-lilac-700 truncate">${this.escapeHTML(entry.desc)}</p>` : ''}
-            </div>
-          `;
+        let slots = PHOTO_SLOTS;
+        if (slotFilter === 'hooves') slots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
+        else if (slotFilter !== 'all') slots = PHOTO_SLOTS.filter(s => s.key === slotFilter);
+        const stages = stageFilter === 'both' ? ['before','after'] : [stageFilter];
+        const summary = item => `<div class="rounded-xl p-3 border border-lilac-200 bg-lilac-50/80 space-y-1"><div class="text-xs font-extrabold text-lilac-900">${this.escapeHTML(item.horse.name)}</div><div class="text-[10px] text-lilac-600">${this.escapeHTML(item.horse.stable || 'Home Barn')}</div><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded bg-lilac-500 text-white text-xs font-extrabold">Trim #${item.number}</span><span class="text-xs font-extrabold text-lilac-900">${this.formatPrettyDate(item.trim.date)}</span></div>${item.trim.notes ? `<p class="text-xs text-lilac-700">${this.escapeHTML(item.trim.notes)}</p>` : ''}</div>`;
+        const photoCell = (item, stage, slot) => {
+          const photos = stage === 'before' ? (item.trim.beforePhotos || {}) : (item.trim.afterPhotos || {});
+          const entry = photos[slot.key] || {img:'',desc:''};
+          if (!entry.img) return `<div class="h-32 sm:h-40 rounded-xl border border-dashed border-lilac-200 bg-lilac-50/50 flex flex-col items-center justify-center text-center p-2"><span class="text-[11px] font-bold text-lilac-500">${slot.label}</span><span class="text-[10px] text-lilac-400">No ${stage} photo</span></div>`;
+          return `<div onclick="app.openLightbox('${item.horse.id}','${item.trim.id}','${stage}','${slot.key}')" class="rounded-xl overflow-hidden border border-lilac-200 bg-white cursor-pointer group"><div class="h-32 sm:h-40 bg-lilac-100 overflow-hidden"><img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover group-hover:scale-105 transition" /></div>${entry.desc ? `<p class="px-2.5 py-1.5 text-[11px] text-lilac-700 truncate">${this.escapeHTML(entry.desc)}</p>` : ''}</div>`;
         };
-
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-lilac-200 p-4 shadow-card space-y-4">
-            <div class="grid grid-cols-2 gap-3">
-              ${renderTrimSummaryHeader(leftTrim, (leftIdx >= 0 ? leftIdx : 0) + 1)}
-              ${renderTrimSummaryHeader(rightTrim, (rightIdx >= 0 ? rightIdx : sorted.length - 1) + 1)}
-            </div>
-
-            <div class="space-y-4">
-              ${slotsToRender.map(slot => `
-                <div class="border-t border-lilac-100 pt-3 space-y-2">
-                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-lilac-800">${slot.label}</h4>
-                  ${stagesToRender.map(stage => `
-                    <div class="space-y-1">
-                      <span class="text-[10px] font-extrabold uppercase tracking-wider ${stage === 'after' ? 'text-lilac-600' : 'text-lilac-400'}">
-                        ${stage === 'before' ? 'Before Trim' : 'After Trim'}
-                      </span>
-                      <div class="grid grid-cols-2 gap-2.5">
-                        ${renderPhotoCell(leftTrim, stage, slot)}
-                        ${renderPhotoCell(rightTrim, stage, slot)}
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-lilac-200 p-3 sm:p-4 shadow-card space-y-4"><div class="grid grid-cols-2 gap-2.5">${summary(left)}${summary(right)}</div>${stages.map(stage => `<section class="space-y-3"><h3 class="text-sm font-extrabold uppercase tracking-wider ${stage==='before'?'text-lilac-500':'text-lilac-800'} border-b border-lilac-100 pb-2">${stage==='before'?'Before Trim':'After Trim'}</h3>${slots.map(slot => `<div class="space-y-1.5"><h4 class="text-[11px] font-extrabold uppercase tracking-wide text-lilac-700">${slot.label}</h4><div class="grid grid-cols-2 gap-2.5">${photoCell(left,stage,slot)}${photoCell(right,stage,slot)}</div></div>`).join('')}</section>`).join('')}</div>`;
       },
 
       /* ---------------------------------------------------------
