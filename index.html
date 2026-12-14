@@ -2076,11 +2076,14 @@
           const last = m.lastTrimDate ? this.formatPrettyDate(m.lastTrimDate) : 'No trim recorded';
           const next = m.nextDueDateISO ? this.formatPrettyDate(m.nextDueDateISO) : 'Not calculated';
           const dueText = m.status === 'overdue' ? `${Math.abs(m.daysRemaining)} days overdue` : m.status === 'duesoon' ? (m.daysRemaining === 0 ? 'Due today' : `Due in ${m.daysRemaining} days`) : m.status === 'new' ? 'Add first trim record' : `Due in ${m.daysRemaining} days`;
-          return `<article class="bg-white rounded-2xl border border-lilac-200 shadow-2xs p-3.5 flex flex-wrap items-center justify-between gap-3">
+          return `<article role="button" tabindex="0" aria-label="Open ${this.escapeHTML(h.name)} profile"
+            onclick="app.setView('detail','${h.id}')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();app.setView('detail','${h.id}');}"
+            class="bg-white rounded-2xl border border-lilac-200 shadow-2xs p-3.5 flex flex-wrap items-center justify-between gap-3 cursor-pointer hover:border-lilac-400 hover:shadow-sm transition focus:outline-none focus:ring-2 focus:ring-lilac-300">
             <div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><h3 class="font-extrabold text-lilac-900">${this.escapeHTML(h.name)}</h3><span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${toneCls}">${this.escapeHTML(m.statusLabel)}</span></div>
             <p class="text-[11px] text-lilac-500 mt-0.5">${this.escapeHTML(h.stable||'Home Barn')} · ${this.escapeHTML(h.breed||'Breed not set')} · ${m.trimCount} completed trim${m.trimCount===1?'':'s'}</p>
             <p class="text-xs text-lilac-700 mt-1">Last trim: <strong>${last}</strong> · Next estimated due: <strong>${next}</strong> · ${dueText}</p></div>
-            <div class="flex gap-2"><button type="button" onclick="app.setView('detail','${h.id}')" class="px-3 py-2 rounded-xl bg-lilac-100 text-lilac-900 text-xs font-extrabold">Profile</button><button type="button" onclick="app.openTrimModal('${h.id}')" class="px-3 py-2 rounded-xl bg-lilac-500 text-white text-xs font-extrabold">+ Trim</button></div>
+            <div class="flex gap-2"><button type="button" onclick="event.stopPropagation();app.openTrimModal('${h.id}')" class="px-3 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-extrabold">+ Trim</button></div>
           </article>`;
         }).join('');
       },
@@ -2762,12 +2765,6 @@ const renderBubblePill = (ev) => {
               </p>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="app.confirmDeleteHorse('${horse.id}')"
-                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">
-                Delete Horse
-              </button>
-            </div>
           </div>
 
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3.5 border-t border-lilac-100 text-xs">
@@ -2794,6 +2791,12 @@ const renderBubblePill = (ev) => {
               <span class="font-extrabold text-lilac-900">Horse Notes:</span> ${this.escapeHTML(horse.notes)}
             </div>
           ` : ''}
+          <div class="flex justify-end mt-2">
+            <button type="button" onclick="app.confirmDeleteHorse('${horse.id}')"
+              class="px-2 py-1 rounded-lg text-[11px] font-medium text-lilac-400 hover:text-rose-600 hover:bg-rose-50 transition">
+              Delete horse
+            </button>
+          </div>
         `;
 
         document.getElementById('detail-trim-count-label').textContent = `${sortedTrims.length} ${sortedTrims.length === 1 ? 'trim' : 'trims'} recorded`;
