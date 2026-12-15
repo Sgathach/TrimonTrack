@@ -211,10 +211,10 @@
         </div>
       </section>
 
-      <!-- Upcoming planner: list and calendar are alternate views of the same filtered items -->
+      <!-- Schedule: upcoming list plus a calendar with past and future history -->
       <section class="bg-white/95 rounded-2xl border border-lilac-200/90 p-4 shadow-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div><h2 class="text-lg sm:text-xl font-extrabold text-lilac-900">Upcoming</h2><p class="text-[11px] text-lilac-500">Estimated trim due dates and scheduled training days.</p></div>
+          <div><h2 class="text-lg sm:text-xl font-extrabold text-lilac-900">Schedule</h2><p class="text-[11px] text-lilac-500">Upcoming in List · past and future events in Calendar.</p></div>
           <div class="inline-flex p-1 rounded-xl bg-lilac-100 border border-lilac-200">
             <button id="schedule-tab-all" type="button" onclick="app.setScheduleMode('all')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-white text-lilac-900 shadow-2xs">All</button>
             <button id="schedule-tab-trims" type="button" onclick="app.setScheduleMode('trims')" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold text-lilac-700">Trims</button>
@@ -2303,13 +2303,13 @@
         const addEvent = (iso, ev) => {
           if (!iso) return;
           if (!eventsByDate[iso]) eventsByDate[iso] = [];
-          eventsByDate[iso].push(ev);
+          eventsByDate[iso].push({ ...ev, date: iso, isPast: iso < todayISO });
         };
 
         (this.state.horses || []).forEach(horse => {
           const sorted = this.getSortedTrims(horse);
           sorted.forEach((t, idx) => {
-            if (t.date && t.date >= todayISO) addEvent(t.date, {
+            if (t.date) addEvent(t.date, {
               kind: 'trimmed',
               horseId: horse.id,
               horseName: horse.name,
@@ -2317,7 +2317,7 @@
             });
           });
           const m = this.getHorseTrimMetrics(horse);
-          if (m.nextDueDateISO && m.nextDueDateISO >= todayISO) {
+          if (m.nextDueDateISO) {
             addEvent(m.nextDueDateISO, {
               kind: m.status === 'overdue' ? 'overdue' : 'due',
               horseId: horse.id,
@@ -2328,7 +2328,7 @@
         });
 
         (this.state.trainingDays || []).forEach(td => {
-          if (td.date && td.date >= todayISO) addEvent(td.date, {
+          if (td.date) addEvent(td.date, {
             kind: 'training',
             trainingId: td.id,
             horseName: td.title,
@@ -2354,9 +2354,10 @@ const renderBubblePill = (ev) => {
             ? `event.stopPropagation(); app.openTrainingModal('${ev.trainingId}')`
             : `event.stopPropagation(); app.setView('detail', '${ev.horseId}')`;
 
+          const pastTone = ev.isPast ? ' opacity-60' : '';
           return `
             <div onclick="${clickAttr}" title="${this.escapeHTML(ev.label)}"
-              class="px-1 py-0.5 rounded border ${pillCls} text-[9px] font-extrabold flex items-center gap-0.5 truncate leading-tight hover:opacity-85">
+              class="px-1 py-0.5 rounded border ${pillCls}${pastTone} text-[9px] font-extrabold flex items-center gap-0.5 truncate leading-tight hover:opacity-85">
               ${ev.kind === 'training' ? '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-book" x="0" y="0" width="100" height="100"/></svg>' : ''}
               <span class="truncate">${this.escapeHTML(ev.horseName)}</span>
             </div>
@@ -2492,7 +2493,7 @@ const renderBubblePill = (ev) => {
                       : `app.setView('detail', '${ev.horseId}')`;
                     return `
                       <button type="button" onclick="${clickAttr}"
-                        class="px-2.5 py-1 rounded-lg bg-white border border-lilac-200 hover:border-lilac-500 text-[11px] font-extrabold text-lilac-900 shadow-2xs">
+                        class="px-2.5 py-1 rounded-lg bg-white border border-lilac-200 hover:border-lilac-500 text-[11px] font-extrabold text-lilac-900 shadow-2xs ${ev.isPast ? 'opacity-60' : ''}">
                         ${this.escapeHTML(ev.label)} &rarr;
                       </button>
                     `;
