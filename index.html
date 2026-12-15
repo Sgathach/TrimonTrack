@@ -309,7 +309,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stage</label><select id="compare-stage-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="both">Before &amp; After</option><option value="after">After Trim Only</option><option value="before">Before Trim Only</option></select></div>
-          <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label><select id="compare-slot-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="all">All 6 Photo Views</option><option value="hooves">4 Hooves Only (FL, FR, HL, HR)</option><option value="fl">Front Left (FL)</option><option value="fr">Front Right (FR)</option><option value="bl">Hind Left (HL)</option><option value="br">Hind Right (HR)</option><option value="leftSide">Left Side (Full Horse)</option><option value="rightSide">Right Side (Full Horse)</option></select></div>
+          <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label><select id="compare-slot-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="all">All 7 Photo Views</option><option value="hooves">4 Hooves Only (FL, FR, HL, HR)</option><option value="fl">Front Left (FL)</option><option value="fr">Front Right (FR)</option><option value="bl">Hind Left (HL)</option><option value="br">Hind Right (HR)</option><option value="ltzApp">LTZ Hoof App</option><option value="leftSide">Left Side (Full Horse)</option><option value="rightSide">Right Side (Full Horse)</option></select></div>
         </div>
         <div id="compare-output-container"></div>
       </section>
@@ -317,10 +317,10 @@
 
     <!-- HORSE DIRECTORY: dedicated searchable list -->
     <section id="view-horses" class="hidden space-y-4">
-      <div class="flex flex-wrap items-end justify-between gap-2">
+      <div class="flex flex-col items-center text-center gap-2">
         <div><h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Horse Directory</h2>
           <p class="text-xs text-lilac-600">Find a horse, check its trim status and open its full history.</p></div>
-        <button type="button" onclick="app.openHorseModal()" class="px-3.5 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-extrabold">+ Add Horse</button>
+        <button type="button" onclick="app.openHorseModal()" class="px-4 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-extrabold">+ Add Horse</button>
       </div>
       <div class="grid grid-cols-3 gap-2">
         <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-center"><span class="block text-[10px] sm:text-xs font-extrabold uppercase tracking-wide text-emerald-800">On time</span><strong id="directory-on-time-count" class="block text-2xl font-extrabold text-emerald-900">0</strong></div>
@@ -682,17 +682,10 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="horse-birth-year" class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Birth Year *</label>
-            <select id="horse-birth-year" required onchange="app.updateHorseAgeFromBirthYear()"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium"></select>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Age (Years) *</label>
+            <input type="number" id="horse-age" min="0" max="45" step="1" required placeholder="e.g., 8"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
           </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Age (Years)</label>
-            <input type="number" id="horse-age" readonly aria-readonly="true"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-100 border border-lilac-200 text-sm font-bold text-lilac-800" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Sex *</label>
             <select id="horse-sex" required
@@ -834,9 +827,9 @@
             <!-- Populated by JS when multiple photos are selected -->
           </div>
 
-          <!-- Photos are assigned from the multi-photo tray; no duplicate per-slot upload cards here. -->
-          <div id="trim-photo-slots-editor" class="rounded-xl bg-lilac-50 border border-lilac-100 p-3 text-xs text-lilac-600">
-            Select multiple photos, choose FL, FR, HL, HR or a side view, then tap each thumbnail to assign it.
+          <!-- 2x2 Hooves + 2 Full-Horse Side Boxes Underneath -->
+          <div id="trim-photo-slots-editor" class="space-y-4">
+            <!-- Populated by JS -->
           </div>
         </div>
 
@@ -1050,6 +1043,7 @@
       { key: 'fr', label: 'Front Right', short: 'FR', group: 'hoof', placeholder: 'e.g., FR lateral wall & heel' },
       { key: 'bl', label: 'Hind Left', short: 'HL', group: 'hoof', placeholder: 'e.g., HL frog & heel symmetry' },
       { key: 'br', label: 'Hind Right', short: 'HR', group: 'hoof', placeholder: 'e.g., HR sole concavity' },
+      { key: 'ltzApp', label: 'LTZ Hoof App', short: 'LTZ App', group: 'app', placeholder: 'LTZ Hoof App screenshot / measurement view' },
       { key: 'leftSide', label: 'Left Side', short: 'Left Side', group: 'side', placeholder: 'Full horse left profile stance' },
       { key: 'rightSide', label: 'Right Side', short: 'Right Side', group: 'side', placeholder: 'Full horse right profile stance' }
     ];
@@ -1859,7 +1853,7 @@
         } catch (e) {
           // Fallback to default state if storage is blocked or empty
         }
-        this.state = this.normalizeImportedState(buildDefaultState());
+        this.state = buildDefaultState();
         this.saveState();
       },
 
@@ -1898,8 +1892,7 @@
             stable: String(h.stable || h.barn || h.barnName || h.yard || 'Home Barn').trim(),
             owner: String(h.owner || h.ownerName || '').trim(),
             contact: String(h.contact || h.phone || h.email || '').trim(),
-            birthYear: Number(h.birthYear) || (Number(h.age) > 0 ? new Date().getFullYear() - Number(h.age) : 0),
-            age: Number(h.birthYear) ? Math.max(0, new Date().getFullYear() - Number(h.birthYear)) : (Number(h.age) || 0),
+            age: Number(h.age) || 0,
             sex: ['Mare', 'Gelding', 'Stallion'].includes(h.sex) ? h.sex : 'Mare',
             breed: String(h.breed || 'Mixed').trim(),
             trimCycleWeeks: Number(h.trimCycleWeeks || h.cycleWeeks || h.cycle) || 6,
@@ -2718,10 +2711,7 @@ const renderBubblePill = (ev) => {
         const sortedTrims = this.getSortedTrims(horse);
 
         document.getElementById('detail-edit-horse-btn').onclick = () => this.openHorseModal(horse.id);
-        document.getElementById('detail-add-trim-btn').onclick = () => {
-          this.openTrimModal(horse.id);
-          this.onTrimHorseChange();
-        };
+        document.getElementById('detail-add-trim-btn').onclick = () => this.openTrimModal(horse.id);
 
         let statusBadge = 'bg-emerald-100 text-emerald-900 border-emerald-200';
         if (metrics.status === 'overdue') statusBadge = 'bg-rose-100 text-rose-900 border-rose-300';
@@ -2746,7 +2736,7 @@ const renderBubblePill = (ev) => {
                 <span class="px-2.5 py-0.5 rounded-lg border text-xs font-extrabold ${statusBadge}">${metrics.statusLabel}</span>
               </div>
               <p class="text-xs sm:text-sm font-semibold text-lilac-600">
-                ${this.escapeHTML(horse.stable || 'Home Barn')} &bull; ${horse.birthYear ? `Born ${horse.birthYear} · ` : ''}${(horse.birthYear ? Math.max(0, new Date().getFullYear() - Number(horse.birthYear)) : Number(horse.age) || 0)} yrs &bull; ${this.escapeHTML(horse.sex)} &bull; ${this.escapeHTML(horse.breed)}
+                ${this.escapeHTML(horse.stable || 'Home Barn')} &bull; ${horse.age} yrs &bull; ${this.escapeHTML(horse.sex)} &bull; ${this.escapeHTML(horse.breed)}
               </p>
             </div>
 
@@ -2815,6 +2805,7 @@ const renderBubblePill = (ev) => {
             const stageLabel = stage === 'before' ? 'Before Trim' : 'After Trim';
             const photosObj = stage === 'before' ? (trim.beforePhotos || {}) : (trim.afterPhotos || {});
             const hoofSlots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
+            const appSlots = PHOTO_SLOTS.filter(s => s.group === 'app');
             const sideSlots = PHOTO_SLOTS.filter(s => s.group === 'side');
 
             const renderSlotBox = (slot, heightCls) => {
@@ -2850,6 +2841,8 @@ const renderBubblePill = (ev) => {
                 <div class="grid grid-cols-2 gap-1.5">
                   ${hoofSlots.map(s => renderSlotBox(s, 'h-20 sm:h-24')).join('')}
                 </div>
+                <!-- LTZ Hoof App screenshot, above full-horse side views -->
+                ${appSlots.length ? `<div class="grid grid-cols-1 gap-1.5">${appSlots.map(s => renderSlotBox(s, 'h-20 sm:h-24')).join('')}</div>` : ''}
                 <!-- 1x2 Left/Right Full Horse Side Views Underneath -->
                 <div class="grid grid-cols-2 gap-1.5">
                   ${sideSlots.map(s => renderSlotBox(s, 'h-16 sm:h-20')).join('')}
@@ -3769,25 +3762,6 @@ const renderBubblePill = (ev) => {
       /* ---------------------------------------------------------
          ADD / EDIT / DELETE HORSE & TRIM MODALS
          --------------------------------------------------------- */
-      populateHorseBirthYearOptions(selectedYear = '') {
-        const select = document.getElementById('horse-birth-year');
-        if (!select) return;
-        const currentYear = new Date().getFullYear();
-        const oldestYear = currentYear - 45;
-        select.innerHTML = '<option value="">Select birth year…</option>' +
-          Array.from({ length: currentYear - oldestYear + 1 }, (_, i) => currentYear - i)
-            .map(year => `<option value="${year}">${year}</option>`).join('');
-        const year = Number(selectedYear);
-        select.value = year >= oldestYear && year <= currentYear ? String(year) : '';
-        this.updateHorseAgeFromBirthYear();
-      },
-
-      updateHorseAgeFromBirthYear() {
-        const year = Number(document.getElementById('horse-birth-year')?.value || 0);
-        const ageInput = document.getElementById('horse-age');
-        if (ageInput) ageInput.value = year ? Math.max(0, new Date().getFullYear() - year) : '';
-      },
-
       openHorseModal(horseId = null) {
         this.horseModalReturnToTrim = false;
         const stables = [...new Set((this.state.horses || []).map(h => h.stable).filter(Boolean))].sort();
@@ -3803,7 +3777,7 @@ const renderBubblePill = (ev) => {
           document.getElementById('horse-stable').value = h.stable || '';
           document.getElementById('horse-owner').value = h.owner || '';
           document.getElementById('horse-contact').value = h.contact || '';
-          this.populateHorseBirthYearOptions(h.birthYear || (Number(h.age) > 0 ? new Date().getFullYear() - Number(h.age) : ''));
+          document.getElementById('horse-age').value = h.age;
           document.getElementById('horse-sex').value = h.sex;
           document.getElementById('horse-breed').value = h.breed;
           document.getElementById('horse-cycle-weeks').value = String(h.trimCycleWeeks || 6);
@@ -3812,7 +3786,6 @@ const renderBubblePill = (ev) => {
           document.getElementById('modal-horse-title').textContent = 'Add New Horse';
           document.getElementById('form-horse').reset();
           document.getElementById('horse-id').value = '';
-          this.populateHorseBirthYearOptions('');
           document.getElementById('horse-cycle-weeks').value = '6';
         }
         this.openModal('modal-horse');
@@ -3832,8 +3805,7 @@ const renderBubblePill = (ev) => {
         const stable = document.getElementById('horse-stable').value.trim() || 'Home Barn';
         const owner = document.getElementById('horse-owner').value.trim();
         const contact = document.getElementById('horse-contact').value.trim();
-        const birthYear = Number(document.getElementById('horse-birth-year').value);
-        const age = birthYear ? Math.max(0, new Date().getFullYear() - birthYear) : 0;
+        const age = Number(document.getElementById('horse-age').value) || 0;
         const sex = document.getElementById('horse-sex').value;
         const breed = document.getElementById('horse-breed').value.trim();
         const trimCycleWeeks = Number(document.getElementById('horse-cycle-weeks').value) || 6;
@@ -3844,7 +3816,7 @@ const renderBubblePill = (ev) => {
         if (id) {
           const horse = this.state.horses.find(h => h.id === id);
           if (horse) {
-            Object.assign(horse, { name, stable, owner, contact, birthYear, age, sex, breed, trimCycleWeeks, notes });
+            Object.assign(horse, { name, stable, owner, contact, age, sex, breed, trimCycleWeeks, notes });
           }
           this.saveState();
           this.closeModal('modal-horse');
@@ -3863,7 +3835,6 @@ const renderBubblePill = (ev) => {
             stable,
             owner,
             contact,
-            birthYear,
             age,
             sex,
             breed,
@@ -4015,7 +3986,6 @@ const renderBubblePill = (ev) => {
 
       selectBatchTargetSlot(slotKey) {
         this.activeBatchSlotKey = slotKey;
-        this.renderTrimPhotoSlotsEditor();
         this.renderBatchStagingTray();
       },
 
@@ -4063,7 +4033,7 @@ const renderBubblePill = (ev) => {
         tray.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <span class="text-xs font-extrabold text-lilac-900">
-              1. Pick slot &rarr; 2. Tap photo (${stageLabel})
+              1. Pick slot &rarr; 2. Tap photo (${stageLabel}) · Staged photos stay here when you switch tabs
             </span>
             <button type="button" onclick="app.clearBatchStagingTray()"
               class="text-[11px] font-bold text-rose-600 hover:underline">Clear Tray</button>
@@ -4111,19 +4081,16 @@ const renderBubblePill = (ev) => {
       },
 
       switchTrimPhotoStage(stage) {
-        if (this.activePhotoStage !== stage) {
-          // A staging tray belongs to one stage only. Assigned photos remain in
-          // draftTrim; clearing the tray gives the After stage a fresh six-photo batch.
-          this.batchStagedPhotos = [];
-          this.activeBatchSlotKey = 'fl';
-        }
+        if (stage !== 'before' && stage !== 'after') return;
+        // Keep both draft photo sets and the batch staging tray intact when changing stages.
         this.activePhotoStage = stage;
         const beforeBtn = document.getElementById('tab-stage-before');
         const afterBtn = document.getElementById('tab-stage-after');
         const activeTabCls = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-white text-lilac-900 shadow-2xs';
         const idleTabCls = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition text-lilac-700 hover:text-lilac-900';
-        beforeBtn.className = stage === 'before' ? activeTabCls : idleTabCls;
-        afterBtn.className = stage === 'after' ? activeTabCls : idleTabCls;
+        if (beforeBtn) beforeBtn.className = stage === 'before' ? activeTabCls : idleTabCls;
+        if (afterBtn) afterBtn.className = stage === 'after' ? activeTabCls : idleTabCls;
+        this.activeBatchSlotKey = 'fl';
         this.updateDraftPhotoCounts();
         this.renderTrimPhotoSlotsEditor();
         this.renderBatchStagingTray();
@@ -4138,33 +4105,72 @@ const renderBubblePill = (ev) => {
       renderTrimPhotoSlotsEditor() {
         const stage = this.activePhotoStage;
         const set = stage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
-        const assigned = PHOTO_SLOTS.filter(slot => set[slot.key] && set[slot.key].img);
-        const target = PHOTO_SLOTS.find(slot => slot.key === this.activeBatchSlotKey) || PHOTO_SLOTS[0];
-        const editor = document.getElementById('trim-photo-slots-editor');
-        if (!editor) return;
-        editor.innerHTML = `
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <strong class="text-xs font-extrabold text-lilac-800">${stage === 'before' ? 'Before' : 'After'} photo assignments</strong>
-            <span class="text-[11px] font-bold text-lilac-600">${assigned.length}/6 assigned</span>
+        const hoofSlots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
+        const appSlots = PHOTO_SLOTS.filter(s => s.group === 'app');
+        const sideSlots = PHOTO_SLOTS.filter(s => s.group === 'side');
+
+        const renderEditorCard = (slot) => {
+          const entry = set[slot.key] || { img: '', desc: '' };
+          return `
+            <div class="rounded-xl border border-lilac-200 bg-lilac-50/60 p-2.5 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-lilac-900">${slot.label}</span>
+                ${entry.img ? `
+                  <button type="button" onclick="app.clearDraftSlotPhoto('${slot.key}')"
+                    class="text-[11px] font-bold text-rose-600 hover:underline">Remove</button>
+                ` : ''}
+              </div>
+
+              ${entry.img ? `
+                <div class="h-28 rounded-lg overflow-hidden border border-lilac-200 bg-white">
+                  <img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover" />
+                </div>
+              ` : `
+                <label class="h-24 rounded-lg border border-dashed border-lilac-300 hover:border-lilac-500 bg-white flex flex-col items-center justify-center cursor-pointer transition text-center p-2">
+                  <span class="text-xs font-extrabold text-lilac-700">+ Add Picture</span>
+                  <span class="text-[10px] text-lilac-400">Tap to choose photo</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="app.onDraftSlotFileChange(event, '${slot.key}')" />
+                </label>
+              `}
+
+              <input type="text" value="${this.escapeHTML(entry.desc || '')}"
+                oninput="app.onDraftSlotDescChange('${slot.key}', this.value)"
+                placeholder="${slot.placeholder}"
+                class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-lilac-200 focus:border-lilac-500 focus:outline-none text-xs text-lilac-900" />
+            </div>
+          `;
+        };
+
+        document.getElementById('trim-photo-slots-editor').innerHTML = `
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">4 Hooves (2&times;2 Grid)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${hoofSlots.map(renderEditorCard).join('')}
+            </div>
           </div>
-          <p class="text-[11px] text-lilac-600">Choose a target below, then tap a thumbnail in the upload tray. Photos are shown in the saved trim record once assigned.</p>
-          <div class="flex flex-wrap gap-1.5">
-            ${PHOTO_SLOTS.map(slot => {
-              const selected = this.activeBatchSlotKey === slot.key;
-              const hasPhoto = !!(set[slot.key] && set[slot.key].img);
-              const cls = selected ? 'bg-lilac-500 text-white border-lilac-600' : 'bg-white text-lilac-800 border-lilac-200';
-              return `<button type="button" onclick="app.selectBatchTargetSlot('${slot.key}')" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-extrabold ${cls}">${slot.short}${hasPhoto ? ' ✓' : ''}</button>`;
-            }).join('')}
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">LTZ Hoof App (Optional Screenshot)</span>
+            <div class="grid grid-cols-1 gap-2.5">
+              ${appSlots.map(renderEditorCard).join('')}
+            </div>
           </div>
-          <p class="text-[10px] text-lilac-500">Current target: <strong>${target.label} (${target.short})</strong></p>
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">Full Horse Side Views (Optional)</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${sideSlots.map(renderEditorCard).join('')}
+            </div>
+          </div>
         `;
       },
 
       onDraftSlotFileChange(e, slotKey) {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        // Capture the stage at selection time: FileReader is asynchronous, so the user
+        // may switch tabs before it finishes. Never save a Before upload into After (or vice versa).
+        const selectedStage = this.activePhotoStage;
         this.processImageFileToDataURL(file, (dataUrl) => {
-          const set = this.activePhotoStage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
+          const set = selectedStage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
           if (!set[slotKey]) set[slotKey] = { img: '', desc: '' };
           set[slotKey].img = dataUrl;
           this.updateDraftPhotoCounts();
