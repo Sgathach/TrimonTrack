@@ -631,7 +631,7 @@
         <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20v-4"/></svg>
         <span class="text-[10px] leading-tight truncate">Statistics</span>
       </button>
-      <button type="button" onclick="app.openUserSettingsModal()" id="bnav-settings" class="min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-600 hover:bg-lilac-50 font-semibold transition">
+      <button type="button" onclick="app.setView('settings')" id="bnav-settings" class="min-h-[48px] flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-lilac-600 hover:bg-lilac-50 font-semibold transition">
         <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82A1.65 1.65 0 0 0 3.91 13H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 7.49a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9A1.65 1.65 0 0 0 10 1.66V1a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V7a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         <span class="text-[10px] leading-tight truncate">Settings</span>
       </button>
@@ -875,7 +875,7 @@
               class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-bold text-lilac-900">
               
             </select>
-            <button type="button" onclick="app.openUserSettingsModal()" class="mt-1 text-[10px] font-bold text-lilac-600 underline">Manage training types &amp; colours</button>
+            <button type="button" onclick="app.openSettingsFromTraining()" class="mt-1 text-[10px] font-bold text-lilac-600 underline">Manage training types &amp; colours</button>
           </div>
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Date *</label>
@@ -942,62 +942,57 @@
   </div>
 
   <!-- =========================================================
-       MODAL 4: USER / BARN SETTINGS, PWA INSTALL & JSON BACKUP
+       VIEW: SETTINGS
        ========================================================= -->
-  <div id="modal-settings" class="fixed inset-0 z-40 hidden bg-lilac-900/35 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl border border-lilac-200 shadow-xl w-full max-w-md p-5 sm:p-6 space-y-4 my-6 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-lilac-100 pb-3">
-        <h3 class="text-lg font-extrabold text-lilac-900">Barn Settings &amp; Backup</h3>
-        <button type="button" onclick="app.closeModal('modal-settings')" class="w-8 h-8 rounded-lg hover:bg-lilac-100 text-lilac-600 font-bold">&times;</button>
-      </div>
-
+  <section id="view-settings" class="hidden space-y-4">
+    <div class="flex items-center justify-between gap-3">
+      <div><h2 class="text-xl font-extrabold text-lilac-900">Settings</h2><p class="text-xs text-lilac-600 mt-0.5">Personalise your tracker and manage your data.</p></div>
+      <button type="button" onclick="app.returnFromSettings()" class="px-3 py-2 rounded-xl bg-white border border-lilac-200 text-xs font-bold text-lilac-700">Back</button>
+    </div>
+    <div class="bg-white rounded-2xl border border-lilac-200 p-4 sm:p-5 shadow-card space-y-3">
+      <h3 class="text-sm font-extrabold text-lilac-900">Barn details</h3>
       <form onsubmit="app.saveUserSettings(event)" class="space-y-3">
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Your Name (for Barn Overview Header)</label>
-          <input type="text" id="settings-username" required placeholder="e.g., Jennifer"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-bold text-lilac-900" />
+        <div><label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Your Name (for Barn Overview Header)</label>
+          <input type="text" id="settings-username" required placeholder="e.g., Jennifer" class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-bold text-lilac-900" />
           <p class="text-[11px] text-lilac-500 mt-1">Displays as "<span id="preview-barn-title">Jennifer's Barn Overview</span>"</p>
         </div>
-
-        <div class="flex justify-end">
-          <button type="submit" class="px-4 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-bold shadow-2xs transition">
-            Update Name
-          </button>
-        </div>
+        <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white text-xs font-bold">Update Name</button></div>
       </form>
-
-      <div class="border-t border-lilac-100 pt-3.5 space-y-2.5">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700 block">Manage Training Types</span>
+    </div>
+    <div class="bg-white rounded-2xl border border-lilac-200 p-4 sm:p-5 shadow-card">
+      <button type="button" onclick="app.toggleTrainingTypesSection()" aria-expanded="false" id="training-types-toggle" class="w-full flex items-center justify-between gap-3 text-left">
+        <span><strong class="block text-sm font-extrabold text-lilac-900">Manage Training Types</strong><small class="block text-[11px] text-lilac-500 mt-0.5">Add, rename, colour or archive your categories</small></span>
+        <svg id="training-types-chevron" class="w-5 h-5 text-lilac-500 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="training-types-manager-section" class="hidden pt-4 space-y-3">
         <div id="training-types-manager-list" class="space-y-2"></div>
-        <div class="grid grid-cols-[1fr_48px_auto] gap-2 items-center">
-          <input id="training-type-new-name" type="text" placeholder="New training type" class="min-w-0 px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 text-xs" />
-          <input id="training-type-new-color" type="color" value="#8B91A8" aria-label="New training type colour" class="w-12 h-9 rounded-lg border border-lilac-200 p-1" />
-          <button type="button" onclick="app.addTrainingType()" class="px-3 py-2 rounded-xl bg-lilac-500 text-white text-xs font-bold">Add</button>
+        <div class="rounded-xl bg-lilac-50/80 border border-lilac-100 p-3 space-y-2">
+          <label class="block text-[11px] font-extrabold uppercase tracking-wide text-lilac-700">Add a training type</label>
+          <input id="training-type-new-name" type="text" placeholder="New training type" class="w-full px-3 py-2 rounded-xl bg-white border border-lilac-200 text-xs" />
+          <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold text-lilac-600">Choose a colour</span><div id="new-training-color-palette" class="flex flex-wrap gap-2"></div></div>
+          <input id="training-type-new-color" type="hidden" value="#8B5CF6" />
+          <div class="flex justify-end"><button type="button" onclick="app.addTrainingType()" class="px-4 py-2 rounded-xl bg-lilac-500 text-white text-xs font-bold">Add Training Type</button></div>
         </div>
         <p class="text-[10px] text-lilac-500">Archived types stay attached to old records and remain available in Statistics. Registered Trimmer/Farrier is protected because it calculates Praktikum totals.</p>
       </div>
-
-      <div class="border-t border-lilac-100 pt-3.5 space-y-2.5">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700 block">Backup &amp; Sample Data</span>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="app.exportData()"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200 transition">
-            Download JSON Backup
-          </button>
-          <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200 transition cursor-pointer">
-            Restore JSON Backup
-            <input type="file" accept=".json" class="hidden" onchange="app.importData(event)" />
-          </label>
-          <button type="button" onclick="app.confirmResetSampleData()"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-periwinkle-50 hover:bg-periwinkle-100 text-lilac-800 border border-periwinkle-200 transition">
-            Reload Sample Horses
-          </button>
-          <button type="button" onclick="app.confirmClearAllData()"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-            Clear All Data
-          </button>
-        </div>
+    </div>
+    <div class="bg-white rounded-2xl border border-lilac-200 p-4 sm:p-5 shadow-card space-y-3">
+      <h3 class="text-sm font-extrabold text-lilac-900">Backup &amp; Sample Data</h3>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="app.exportData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200">Download JSON Backup</button>
+        <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-lilac-50 hover:bg-lilac-100 text-lilac-800 border border-lilac-200 cursor-pointer">Restore JSON Backup<input type="file" accept=".json" class="hidden" onchange="app.importData(event)" /></label>
+        <button type="button" onclick="app.confirmResetSampleData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-periwinkle-50 hover:bg-periwinkle-100 text-lilac-800 border border-periwinkle-200">Reload Sample Horses</button>
+        <button type="button" onclick="app.confirmClearAllData()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Clear All Data</button>
       </div>
+    </div>
+  </section>
+
+  <!-- Friendly training colour picker -->
+  <div id="modal-training-color" class="fixed inset-0 z-[60] hidden bg-lilac-950/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs rounded-2xl bg-white border border-lilac-200 shadow-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between"><div><h3 class="text-sm font-extrabold text-lilac-900">Choose a colour</h3><p class="text-[11px] text-lilac-500">Pick a shade for this training type.</p></div><button type="button" onclick="app.closeModal('modal-training-color')" class="w-8 h-8 rounded-lg hover:bg-lilac-100 text-lilac-600">&times;</button></div>
+      <div id="training-color-palette" class="grid grid-cols-5 gap-3"></div>
+      <div class="flex justify-end"><button type="button" onclick="app.closeModal('modal-training-color')" class="px-4 py-2 rounded-xl bg-lilac-100 text-lilac-800 text-xs font-bold">Done</button></div>
     </div>
   </div>
 
@@ -1843,7 +1838,7 @@
         try {
           window.history.replaceState({ view: 'overview', horseId: null }, '');
           window.addEventListener('popstate', (event) => {
-            const openModalIds = ['modal-lightbox', 'modal-confirm', 'modal-trim', 'modal-horse', 'modal-training', 'modal-settings'];
+            const openModalIds = ['modal-lightbox', 'modal-confirm', 'modal-trim', 'modal-horse', 'modal-training', 'modal-training-color'];
             for (const mid of openModalIds) {
               const el = document.getElementById(mid);
               if (el && !el.classList.contains('hidden')) {
@@ -2007,16 +2002,51 @@
         }
       },
 
+      trainingPalette: ['#8B5CF6','#A78BFA','#6366F1','#3B82F6','#0EA5E9','#14B8A6','#22C55E','#EAB308','#F59E0B','#F472B6'],
+      activeTrainingColorId: null,
+
+      renderTrainingColorPalette(hostId, selected, target) {
+        const host = document.getElementById(hostId); if (!host) return;
+        host.innerHTML = this.trainingPalette.map((color, i) => `<button type="button" title="Colour ${i+1}" aria-label="Choose ${color}" aria-pressed="${selected === color}" onclick="app.${target}('${color}')" class="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 ${selected === color ? 'border-lilac-950 ring-2 ring-lilac-300 scale-110' : 'border-white shadow-sm'}" style="background:${color}"></button>`).join('');
+      },
+
       renderTrainingTypesManager() {
-        const host = document.getElementById('training-types-manager-list');
-        if (!host) return;
-        host.innerHTML = (this.state.trainingTypes || []).map(t => `<div class="flex items-center gap-2 rounded-xl border border-lilac-100 p-2.5">
-          <span class="w-5 h-5 rounded-full border border-black/10 shrink-0" style="background:${this.escapeHTML(t.color)}"></span>
+        const host = document.getElementById('training-types-manager-list'); if (!host) return;
+        host.innerHTML = (this.state.trainingTypes || []).map(t => `<div class="flex items-center gap-2.5 rounded-xl border border-lilac-100 bg-white p-2.5">
+          <span class="w-7 h-7 rounded-full border border-black/10 shrink-0" style="background:${this.escapeHTML(t.color)}"></span>
           <span class="min-w-0 flex-1"><strong class="block text-xs text-lilac-900">${this.escapeHTML(t.name)}</strong><small class="text-[10px] text-lilac-500">${t.praktikum ? 'Counts toward Praktikum' : (t.active === false ? 'Archived · historical records kept' : 'Training type')}</small></span>
-          <input type="color" value="${this.escapeHTML(t.color)}" aria-label="Colour for ${this.escapeHTML(t.name)}" onchange="app.setTrainingTypeColor('${this.escapeHTML(t.id)}',this.value)" class="w-9 h-8 rounded-md border border-lilac-200 p-0.5" />
-          <button type="button" onclick="app.editTrainingType('${this.escapeHTML(t.id)}')" class="text-[11px] font-bold text-lilac-700 underline">Rename</button>
-          ${t.praktikum ? '' : `<button type="button" onclick="app.toggleTrainingTypeArchive('${this.escapeHTML(t.id)}')" class="text-[11px] font-bold text-rose-600 underline">${t.active === false ? 'Restore' : 'Archive'}</button>`}
+          <button type="button" onclick="app.openTrainingColorPicker('${this.escapeHTML(t.id)}')" class="px-2.5 py-1.5 rounded-lg bg-lilac-50 border border-lilac-100 text-[10px] font-bold text-lilac-700">Colour</button>
+          <button type="button" onclick="app.editTrainingType('${this.escapeHTML(t.id)}')" class="text-[10px] font-bold text-lilac-700 underline">Rename</button>
+          ${t.praktikum ? '' : `<button type="button" onclick="app.toggleTrainingTypeArchive('${this.escapeHTML(t.id)}')" class="text-[10px] font-bold text-rose-600 underline">${t.active === false ? 'Restore' : 'Archive'}</button>`}
         </div>`).join('');
+        this.renderTrainingColorPalette('new-training-color-palette', document.getElementById('training-type-new-color')?.value || '#8B5CF6', 'selectNewTrainingColor');
+      },
+
+      selectNewTrainingColor(color) {
+        document.getElementById('training-type-new-color').value = color;
+        this.renderTrainingColorPalette('new-training-color-palette', color, 'selectNewTrainingColor');
+      },
+
+      openTrainingColorPicker(id) {
+        const type = this.state.trainingTypes.find(t => t.id === id); if (!type) return;
+        this.activeTrainingColorId = id;
+        this.renderTrainingColorPalette('training-color-palette', type.color, 'selectTrainingColor');
+        this.openModal('modal-training-color');
+      },
+
+      selectTrainingColor(color) {
+        const type = this.state.trainingTypes.find(t => t.id === this.activeTrainingColorId); if (!type) return;
+        type.color = color; this.saveState(); this.renderTrainingTypesManager(); this.renderTrainingTypeOptions();
+        if (this.currentView === 'overview') this.renderOverview();
+        this.renderTrainingColorPalette('training-color-palette', color, 'selectTrainingColor');
+      },
+
+      toggleTrainingTypesSection() {
+        const section = document.getElementById('training-types-manager-section');
+        const button = document.getElementById('training-types-toggle');
+        const open = section?.classList.toggle('hidden') === false;
+        if (button) button.setAttribute('aria-expanded', String(open));
+        document.getElementById('training-types-chevron')?.classList.toggle('rotate-180', open);
       },
 
       addTrainingType() {
@@ -2055,25 +2085,30 @@
         this.showToast(type.active ? 'Training type restored.' : 'Training type archived. Existing records are kept.');
       },
 
-      openUserSettingsModal() {
-        const name = (this.state.userName || 'Jennifer').trim();
-        document.getElementById('settings-username').value = name;
-        document.getElementById('preview-barn-title').textContent = `${name}'s Barn Overview`;
-        this.renderTrainingTypesManager();
-        this.openModal('modal-settings');
+      openUserSettingsModal() { this.setView('settings'); },
+
+      openSettingsFromTraining() {
+        this.settingsReturnView = this.currentView;
+        this.closeModal('modal-training');
+        this.setView('settings');
+      },
+
+      returnFromSettings() {
+        const target = this.settingsReturnView || 'overview';
+        this.settingsReturnView = null;
+        this.setView(target);
+        if (target === 'trim-training') this.openModal('modal-training');
       },
 
       saveUserSettings(e) {
         e.preventDefault();
         const val = document.getElementById('settings-username').value.trim() || 'Jennifer';
         this.state.userName = val;
-        this.saveState();
-        this.updateUserHeaderUI();
-        this.closeModal('modal-settings');
+        this.saveState(); this.updateUserHeaderUI();
         this.showToast(`Updated barn owner to ${val}`);
       },
 
-      setView(viewName, horseId = null, skipPushState = false) {
+            setView(viewName, horseId = null, skipPushState = false) {
         this.currentView = viewName;
         if (horseId) this.activeHorseId = horseId;
 
@@ -2089,7 +2124,8 @@
           horses: 'view-horses',
           'trim-training': 'view-trim-training',
           compare: 'view-compare',
-          statistics: 'view-statistics'
+          statistics: 'view-statistics',
+          settings: 'view-settings'
         };
 
         Object.entries(views).forEach(([key, domId]) => {
@@ -2108,7 +2144,16 @@
         if (bHorses) bHorses.className = (viewName === 'horses' || viewName === 'detail') ? navActiveCls : navIdleCls;
         if (bTrimTraining) bTrimTraining.className = (viewName === 'trim-training' || viewName === 'compare') ? navActiveCls : navIdleCls;
         if (bStats) bStats.className = viewName === 'statistics' ? navActiveCls : navIdleCls;
+        const bSettings = document.getElementById('bnav-settings');
+        if (bSettings) bSettings.className = viewName === 'settings' ? navActiveCls : navIdleCls;
 
+        if (viewName === 'settings') {
+          const settingsName = document.getElementById('settings-username');
+          if (settingsName) settingsName.value = (this.state.userName || 'Jennifer').trim();
+          const preview = document.getElementById('preview-barn-title');
+          if (preview) preview.textContent = `${(this.state.userName || 'Jennifer').trim()}'s Barn Overview`;
+          this.renderTrainingTypesManager();
+        }
         if (viewName === 'overview') this.renderOverview();
         else if (viewName === 'horses') this.renderHorseDirectory();
         else if (viewName === 'trim-training') this.renderTrimTrainingView();
@@ -4740,7 +4785,7 @@ self.addEventListener('fetch', e => {
             this.state = migrated;
             this.saveState();
             this.updateUserHeaderUI();
-            this.closeModal('modal-settings');
+            this.setView('overview');
             this.setView('overview');
             this.showToast(`Loaded & migrated ${migrated.horses.length} horses from backup`);
           } catch (err) {
@@ -4760,7 +4805,7 @@ self.addEventListener('fetch', e => {
             this.state = buildDefaultState();
             this.saveState();
             this.updateUserHeaderUI();
-            this.closeModal('modal-settings');
+            this.setView('overview');
             this.setView('overview');
             this.showToast('Sample herd loaded');
           }
@@ -4779,7 +4824,7 @@ self.addEventListener('fetch', e => {
               horses: []
             };
             this.saveState();
-            this.closeModal('modal-settings');
+            this.setView('overview');
             this.setView('overview');
             this.showToast('All data cleared');
           }
