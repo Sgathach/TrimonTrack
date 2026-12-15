@@ -394,25 +394,18 @@
          VIEW 4: STATISTICS & TIMELINE ANALYTICS (MOBILE-SCALABLE)
          ========================================================= -->
     <section id="view-statistics" class="hidden space-y-3.5">
-      <div class="flex items-start justify-between gap-2">
+      <div class="space-y-3">
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold text-lilac-900">Statistics &amp; Analytics</h2>
-          <p class="text-xs text-lilac-600">Search completed trims and training records across horses, dates, notes and photo captions.</p>
+          <p class="text-xs text-lilac-600">Explore your completed work.</p>
         </div>
-        <button type="button" id="stats-toggle-filters-btn" onclick="app.toggleStatsFilterDrawer()" aria-expanded="false" aria-controls="stats-filters-drawer"
-          class="px-3 py-2 rounded-xl bg-white hover:bg-lilac-50 text-lilac-800 border border-lilac-200 text-xs font-extrabold shadow-2xs flex items-center gap-1.5 shrink-0">
-          <span>Filters</span>
-          <svg id="stats-filters-chevron" class="w-4 h-4 text-lilac-600 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-            <path d="m6 9 6 6 6-6"/>
-          </svg>
-        </button>
-      </div>
-
-      <!-- Compact Active Filter Strip (Always visible when drawer is collapsed) -->
-      <div id="stats-collapsed-summary" class="hidden bg-white rounded-2xl border border-lilac-200 px-3.5 py-2.5 shadow-card flex items-center justify-between gap-2">
-        <span id="stats-active-summary-text" class="text-xs font-bold text-lilac-800 truncate">All trims</span>
-        <button type="button" onclick="app.toggleStatsFilterDrawer()" class="text-xs font-extrabold text-lilac-600 hover:text-lilac-900 underline shrink-0">
-          Edit Filters
+        <div class="grid grid-cols-2 gap-2 rounded-2xl bg-lilac-100 border border-lilac-200 p-1.5">
+          <button type="button" id="stats-kind-trims" onclick="app.setStatsRecordType('trims')" class="rounded-xl px-3 py-2.5 text-sm font-extrabold bg-white text-lilac-900 shadow-2xs">Trims</button>
+          <button type="button" id="stats-kind-trainings" onclick="app.setStatsRecordType('trainings')" class="rounded-xl px-3 py-2.5 text-sm font-extrabold text-lilac-700">Training Days</button>
+        </div>
+        <button type="button" id="stats-toggle-filters-btn" onclick="app.toggleStatsFilterDrawer()" aria-expanded="false" aria-controls="stats-filters-drawer" class="w-full px-3.5 py-3 rounded-2xl bg-white hover:bg-lilac-50 text-lilac-800 border border-lilac-200 text-xs font-extrabold shadow-card flex items-center justify-between gap-2">
+          <span id="stats-filter-button-label">Filters · All trims</span>
+          <svg id="stats-filters-chevron" class="w-4 h-4 text-lilac-600 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m6 9 6 6 6-6"/></svg>
         </button>
       </div>
 
@@ -450,8 +443,17 @@
           </div>
         </div>
 
+        <div id="stats-training-type-field" class="hidden">
+          <label for="stats-training-type-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Training Type</label>
+          <select id="stats-training-type-select" onchange="app.renderStatistics()" class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 text-xs sm:text-sm font-bold text-lilac-900">
+            <option value="ALL">All Training Types</option>
+            <option value="Registered Farrier">Registered Trimmer/Farrier</option>
+            <option value="Online Coaching">Online Coaching (LTZ)</option>
+          </select>
+        </div>
+
         <!-- Row 2: Owner, Stable, Trim Status -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div id="stats-trim-fields-a" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div>
             <label for="stats-owner-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Owner</label>
             <select id="stats-owner-select" onchange="app.renderStatistics()"
@@ -469,19 +471,18 @@
           </div>
 
           <div>
-            <label for="stats-status-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Entry / Trim Status</label>
+            <label for="stats-status-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Trim Status</label>
             <select id="stats-status-select" onchange="app.renderStatistics()"
               class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-xs sm:text-sm font-bold text-lilac-900">
               <option value="ALL">All Trims &amp; Training</option>
               <option value="ontime">Trims: On Time</option>
               <option value="overdue">Trims: Overdue</option>
-              <option value="training">Training Days Only</option>
             </select>
           </div>
         </div>
 
         <!-- Row 3: Horse, Breed -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div id="stats-trim-fields-b" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="stats-horse-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Horse</label>
             <select id="stats-horse-select" onchange="app.renderStatistics()"
@@ -500,7 +501,7 @@
         </div>
 
         <!-- Row 4: Sex Multi-Select Pill Toggle Buttons -->
-        <div class="space-y-1.5">
+        <div id="stats-trim-sex-field" class="space-y-1.5">
           <div class="flex items-center justify-between gap-2">
             <span class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700">Sex (Tap to Multi-Select)</span>
             <button type="button" id="stats-sex-reset-btn" onclick="app.clearStatsSexFilter()"
@@ -530,7 +531,7 @@
         <!-- Bottom Row: Keyword Search Box -->
         <div class="space-y-1 pt-2 border-t border-lilac-100">
           <label for="stats-keyword-input" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700">
-            Keyword Search (Horse Notes, Trim Notes &amp; Photo Captions)
+            Keyword Search (notes, horse names and photo captions)
           </label>
           <div class="relative">
             <input type="text" id="stats-keyword-input" oninput="app.renderStatistics()"
@@ -560,7 +561,7 @@
         </div>
 
         <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 block">Past-cycle trims</span>
+          <span id="stats-kpi-overdue-label" class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 block">Past-cycle trims</span>
           <p id="stats-kpi-overdue" class="text-lg sm:text-2xl font-extrabold text-rose-800 mt-0.5">0</p>
           <p id="stats-kpi-overdue-avg" class="text-[10px] font-semibold text-lilac-500 truncate">Historical interval</p>
         </div>
@@ -1750,6 +1751,7 @@
       overviewCalMode: 'strip',
       overviewCalMonthOffset: 0,
       overviewCalSelectedDate: null,
+      calendarReturnDate: null,
       scheduleMode: 'all',
       scheduleDisplayMode: 'list',
       homeRecordsExpanded: { trims: false, trainings: false },
@@ -1760,6 +1762,7 @@
       allHorsesExpanded: false,
       statsSelectedSexes: [],
       statsFiltersExpanded: false,
+      statsRecordType: 'trims',
       statsViewMode: 'summary',
       statsCompactSort: 'newest',
       expandedStatsMonths: {},
@@ -2152,8 +2155,7 @@
       },
 
       openStatisticsFor(kind) {
-        // The Statistics filters will be refined in the dedicated Statistics review.
-        this.pendingStatisticsShortcut = kind;
+        this.statsRecordType = kind === 'trainings' ? 'trainings' : 'trims';
         this.setView('statistics');
       },
 
@@ -2306,6 +2308,16 @@
         this.renderOverviewCalendar();
       },
 
+      addCalendarTrim(dateISO) {
+        this.calendarReturnDate = dateISO;
+        this.openTrimModal(null, null, dateISO);
+      },
+
+      addCalendarTraining(dateISO) {
+        this.calendarReturnDate = dateISO;
+        this.openTrainingModal(null, dateISO);
+      },
+
       renderOverviewCalendar() {
         const container = document.getElementById('overview-calendar-body');
         if (!container || !this.overviewCalExpanded) return;
@@ -2366,13 +2378,9 @@ const renderBubblePill = (ev) => {
           else if (ev.kind === 'due') pillCls = 'bg-amber-100 text-amber-900 border-amber-300';
           else if (ev.kind === 'training') pillCls = 'bg-periwinkle-100 text-lilac-900 border-periwinkle-200';
 
-          const clickAttr = ev.kind === 'training'
-            ? `event.stopPropagation(); app.openTrainingModal('${ev.trainingId}')`
-            : `event.stopPropagation(); app.setView('detail', '${ev.horseId}')`;
-
           const pastTone = ev.isPast ? ' opacity-60' : '';
           return `
-            <div onclick="${clickAttr}" title="${this.escapeHTML(ev.label)}"
+            <div title="${this.escapeHTML(ev.label)}"
               class="px-1 py-0.5 rounded border ${pillCls}${pastTone} text-[9px] font-extrabold flex items-center gap-0.5 truncate leading-tight hover:opacity-85">
               ${ev.kind === 'training' ? '<svg class="w-2.5 h-2.5 shrink-0" viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-book" x="0" y="0" width="100" height="100"/></svg>' : ''}
               <span class="truncate">${this.escapeHTML(ev.horseName)}</span>
@@ -2491,28 +2499,30 @@ const renderBubblePill = (ev) => {
           `;
         }
 
-        // Optional Selected Day Agenda Drawer
+        // Selected-day overview: multiple entries remain visible and can be opened individually.
         let selectedAgendaHTML = '';
         if (this.overviewCalSelectedDate) {
-          const dayEvents = eventsByDate[this.overviewCalSelectedDate] || [];
+          const selectedDate = this.overviewCalSelectedDate;
+          const dayEvents = eventsByDate[selectedDate] || [];
           selectedAgendaHTML = `
-            <div class="rounded-xl bg-lilac-50/90 border border-lilac-200 p-2.5 space-y-1.5">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-extrabold text-lilac-900">${this.formatPrettyDate(this.overviewCalSelectedDate)} (${dayEvents.length})</span>
-                <button type="button" onclick="app.selectOverviewCalDate('${this.overviewCalSelectedDate}')" class="text-[11px] font-bold text-lilac-600 underline">Close</button>
+            <div class="rounded-2xl bg-white border border-lilac-200 p-3 sm:p-4 space-y-3 shadow-card">
+              <div class="flex items-center justify-between gap-2">
+                <div><h4 class="text-sm font-extrabold text-lilac-900">${this.formatPrettyDate(selectedDate)}</h4><p class="text-[11px] text-lilac-500">${dayEvents.length} ${dayEvents.length === 1 ? 'entry' : 'entries'}</p></div>
+                <button type="button" onclick="app.selectOverviewCalDate('${selectedDate}')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold text-lilac-700 bg-lilac-50 hover:bg-lilac-100">Back to calendar</button>
               </div>
-              ${dayEvents.length === 0 ? `<p class="text-[11px] text-lilac-500">No trims or training scheduled on this date.</p>` : `
-                <div class="flex flex-wrap gap-1.5">
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="app.addCalendarTrim('${selectedDate}')" class="rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white font-extrabold text-xs py-2.5 px-2">+ Add Trim</button>
+                <button type="button" onclick="app.addCalendarTraining('${selectedDate}')" class="rounded-xl bg-periwinkle-100 hover:bg-periwinkle-200 border border-periwinkle-200 text-lilac-900 font-extrabold text-xs py-2.5 px-2">+ Add Training</button>
+              </div>
+              ${dayEvents.length === 0 ? `<p class="text-[11px] text-lilac-500 text-center py-2">No entries on this date yet. Add a trim or training day above.</p>` : `
+                <div class="space-y-1.5 max-h-64 overflow-y-auto overscroll-contain">
                   ${dayEvents.map(ev => {
-                    const clickAttr = ev.kind === 'training'
-                      ? `app.openTrainingModal('${ev.trainingId}')`
-                      : `app.setView('detail', '${ev.horseId}')`;
-                    return `
-                      <button type="button" onclick="${clickAttr}"
-                        class="px-2.5 py-1 rounded-lg bg-white border border-lilac-200 hover:border-lilac-500 text-[11px] font-extrabold text-lilac-900 shadow-2xs ${ev.isPast ? 'opacity-60' : ''}">
-                        ${this.escapeHTML(ev.label)} &rarr;
-                      </button>
-                    `;
+                    const isTraining = ev.kind === 'training';
+                    const isDue = ev.kind === 'due' || ev.kind === 'overdue';
+                    const action = isTraining ? `app.openTrainingModal('${ev.trainingId}')` : `app.setView('detail','${ev.horseId}')`;
+                    const tone = isTraining ? 'border-periwinkle-200 bg-periwinkle-50' : isDue ? 'border-amber-200 bg-amber-50' : 'border-lilac-200 bg-lilac-50';
+                    const meta = isTraining ? `${ev.label}` : isDue ? 'Trim due reminder' : (ev.date > todayISO ? 'Scheduled trim' : 'Completed trim');
+                    return `<button type="button" onclick="${action}" class="w-full text-left rounded-xl border ${tone} p-3 flex items-center gap-2.5 hover:border-lilac-400"><span class="shrink-0 text-lilac-600">${isTraining ? '<svg class="w-5 h-5" viewBox="0 0 100 100"><use href="#icon-book" x="0" y="0" width="100" height="100"/></svg>' : '<svg class="w-5 h-5" viewBox="0 0 100 100"><use href="#icon-hoof" x="0" y="0" width="100" height="100"/></svg>'}</span><span class="min-w-0 flex-1"><strong class="block text-xs font-extrabold text-lilac-900">${this.escapeHTML(ev.label)}</strong><span class="block text-[10px] text-lilac-500">${meta}</span></span><span class="text-xs font-extrabold text-lilac-600">Open →</span></button>`;
                   }).join('')}
                 </div>
               `}
@@ -3163,13 +3173,12 @@ const renderBubblePill = (ev) => {
          --------------------------------------------------------- */
       initStatisticsView() {
         const drawer = document.getElementById('stats-filters-drawer');
-        const collapsedBar = document.getElementById('stats-collapsed-summary');
         const toggleButton = document.getElementById('stats-toggle-filters-btn');
         const chevron = document.getElementById('stats-filters-chevron');
-        drawer?.classList.toggle('hidden', !this.statsFiltersExpanded);
-        collapsedBar?.classList.toggle('hidden', this.statsFiltersExpanded);
-        toggleButton?.setAttribute('aria-expanded', String(this.statsFiltersExpanded));
-        chevron?.classList.toggle('rotate-180', this.statsFiltersExpanded);
+        this.statsFiltersExpanded = false;
+        drawer?.classList.add('hidden');
+        toggleButton?.setAttribute('aria-expanded', 'false');
+        chevron?.classList.remove('rotate-180');
         const horses = this.state.horses || [];
         const owners = [...new Set(horses.map(h => (h.owner || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
         const stables = [...new Set(horses.map(h => (h.stable || 'Home Barn').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
@@ -3201,22 +3210,48 @@ const renderBubblePill = (ev) => {
         breedSel.value = breeds.includes(prevBreed) ? prevBreed : 'ALL';
 
         this.updateStatsSexButtonsUI();
+        this.setStatsRecordType(this.statsRecordType || 'trims', false);
         this.renderStatistics();
+      },
+
+      setStatsRecordType(kind, rerender = true) {
+        this.statsRecordType = kind === 'trainings' ? 'trainings' : 'trims';
+        const trims = this.statsRecordType === 'trims';
+        const trimA = document.getElementById('stats-trim-fields-a');
+        const trimB = document.getElementById('stats-trim-fields-b');
+        const sex = document.getElementById('stats-trim-sex-field');
+        const training = document.getElementById('stats-training-type-field');
+        [trimA, trimB, sex].forEach(el => el?.classList.toggle('hidden', !trims));
+        training?.classList.toggle('hidden', trims);
+        const activeKindCls = 'rounded-xl px-3 py-2.5 text-sm font-extrabold bg-white text-lilac-900 shadow-2xs';
+        const idleKindCls = 'rounded-xl px-3 py-2.5 text-sm font-extrabold text-lilac-700';
+        const trimKindButton = document.getElementById('stats-kind-trims');
+        const trainingKindButton = document.getElementById('stats-kind-trainings');
+        if (trimKindButton) trimKindButton.className = trims ? activeKindCls : idleKindCls;
+        if (trainingKindButton) trainingKindButton.className = trims ? idleKindCls : activeKindCls;
+        const label = document.getElementById('stats-filter-button-label');
+        if (label) label.textContent = `Filters · ${trims ? 'Trims' : 'Training Days'}`;
+        if (this.statsViewMode === 'summary') {
+          const resultsHeading = document.getElementById('stats-results-heading');
+          const resultsSub = document.getElementById('stats-results-sub');
+          if (resultsHeading) resultsHeading.textContent = trims ? 'Monthly Trim Summary' : 'Monthly Training Summary';
+          if (resultsSub) resultsSub.textContent = 'Grouped by month for fast mobile scanning';
+        } else if (this.statsViewMode) {
+          this.setStatsViewMode(this.statsViewMode);
+        }
+        if (rerender) this.renderStatistics();
       },
 
       toggleStatsFilterDrawer() {
         this.statsFiltersExpanded = !this.statsFiltersExpanded;
         const drawer = document.getElementById('stats-filters-drawer');
-        const collapsedBar = document.getElementById('stats-collapsed-summary');
         const button = document.getElementById('stats-toggle-filters-btn');
         const chevron = document.getElementById('stats-filters-chevron');
 
         if (this.statsFiltersExpanded) {
           drawer.classList.remove('hidden');
-          collapsedBar.classList.add('hidden');
         } else {
           drawer.classList.add('hidden');
-          collapsedBar.classList.remove('hidden');
         }
         button?.setAttribute('aria-expanded', String(this.statsFiltersExpanded));
         chevron?.classList.toggle('rotate-180', this.statsFiltersExpanded);
@@ -3245,14 +3280,14 @@ const renderBubblePill = (ev) => {
         const heading = document.getElementById('stats-results-heading');
         const sub = document.getElementById('stats-results-sub');
         if (mode === 'summary') {
-          heading.textContent = 'Monthly Summary';
+          heading.textContent = this.statsRecordType === 'trainings' ? 'Monthly Training Summary' : 'Monthly Trim Summary';
           sub.textContent = 'Grouped by month for fast mobile scanning';
         } else if (mode === 'compact') {
-          heading.textContent = 'Compact Trim List';
-          sub.textContent = 'Dense single-line rows — tap any row to open horse';
+          heading.textContent = this.statsRecordType === 'trainings' ? 'Compact Training List' : 'Compact Trim List';
+          sub.textContent = this.statsRecordType === 'trainings' ? 'Tap a training entry to open its details' : 'Dense single-line rows — tap any row to open horse';
         } else {
           heading.textContent = 'Stacked Daily Timeline';
-          sub.textContent = 'Chronological daily columns (same-day trims stack vertically)';
+          sub.textContent = this.statsRecordType === 'trainings' ? 'Training days arranged chronologically' : 'Chronological daily columns (same-day trims stack vertically)';
         }
 
         this.renderStatistics();
@@ -3339,6 +3374,8 @@ const renderBubblePill = (ev) => {
         document.getElementById('stats-owner-select').value = 'ALL';
         document.getElementById('stats-stable-select').value = 'ALL';
         document.getElementById('stats-status-select').value = 'ALL';
+        const trainingType = document.getElementById('stats-training-type-select');
+        if (trainingType) trainingType.value = 'ALL';
         document.getElementById('stats-horse-select').value = 'ALL';
         document.getElementById('stats-breed-select').value = 'ALL';
         document.getElementById('stats-keyword-input').value = '';
@@ -3384,6 +3421,8 @@ const renderBubblePill = (ev) => {
         const ownerFilter = document.getElementById('stats-owner-select').value;
         const stableFilter = document.getElementById('stats-stable-select').value;
         const statusFilter = document.getElementById('stats-status-select').value;
+        const trainingTypeFilter = document.getElementById('stats-training-type-select')?.value || 'ALL';
+        const isTrainingView = this.statsRecordType === 'trainings';
         const horseFilter = document.getElementById('stats-horse-select').value;
         const breedFilter = document.getElementById('stats-breed-select').value;
         const keywordRaw = (document.getElementById('stats-keyword-input').value || '').trim();
@@ -3405,9 +3444,7 @@ const renderBubblePill = (ev) => {
         if (this.statsSelectedSexes.length > 0) summaryParts.push(this.statsSelectedSexes.join('/'));
         if (keywordRaw) summaryParts.push(`"${keywordRaw}"`);
         const summaryEl = document.getElementById('stats-active-summary-text');
-        if (summaryEl) {
-          summaryEl.textContent = summaryParts.length > 0 ? summaryParts.join(' • ') : 'All trims (no filters active)';
-        }
+        if (summaryEl) summaryEl.textContent = summaryParts.join(' • ');
 
         // Flatten all trims with chronological Trim #, interval days & overdue status
         const allRecords = [];
@@ -3501,34 +3538,25 @@ const renderBubblePill = (ev) => {
           });
         });
 
-        // Apply filters
+        // Only completed records are included. Future-dated entries remain in the calendar/schedule.
+        const nowForStats = new Date();
+        const todayISO = `${nowForStats.getFullYear()}-${String(nowForStats.getMonth()+1).padStart(2,'0')}-${String(nowForStats.getDate()).padStart(2,'0')}`;
         const matched = allRecords.filter(rec => {
+          if (!rec.date || rec.date > todayISO) return false;
+          if (isTrainingView !== (rec.recordKind === 'training')) return false;
           if (startDate && rec.date < startDate) return false;
           if (endDate && rec.date > endDate) return false;
-
-          if (statusFilter === 'training') {
-            if (rec.recordKind !== 'training') return false;
-            if (keywordLower && !rec.searchableBlob.toLowerCase().includes(keywordLower)) return false;
-            return true;
+          if (isTrainingView) {
+            if (trainingTypeFilter !== 'ALL' && rec.stable !== trainingTypeFilter) return false;
+          } else {
+            if (ownerFilter !== 'ALL' && rec.owner !== ownerFilter) return false;
+            if (stableFilter !== 'ALL' && rec.stable !== stableFilter) return false;
+            if (statusFilter === 'overdue' && !rec.isOverdue) return false;
+            if (statusFilter === 'ontime' && rec.isOverdue) return false;
+            if (horseFilter !== 'ALL' && rec.horseId !== horseFilter) return false;
+            if (breedFilter !== 'ALL' && rec.breed !== breedFilter) return false;
+            if (this.statsSelectedSexes.length > 0 && !this.statsSelectedSexes.includes(rec.sex)) return false;
           }
-
-          if (rec.recordKind === 'training') {
-            // Show training days in ALL mode unless horse/owner/stable/breed/sex/overdue filters narrow strictly to horses
-            const hasHorseSpecificFilter = ownerFilter !== 'ALL' || stableFilter !== 'ALL' ||
-              statusFilter === 'overdue' || statusFilter === 'ontime' ||
-              horseFilter !== 'ALL' || breedFilter !== 'ALL' || this.statsSelectedSexes.length > 0;
-            if (hasHorseSpecificFilter) return false;
-            if (keywordLower && !rec.searchableBlob.toLowerCase().includes(keywordLower)) return false;
-            return true;
-          }
-
-          if (ownerFilter !== 'ALL' && rec.owner !== ownerFilter) return false;
-          if (stableFilter !== 'ALL' && rec.stable !== stableFilter) return false;
-          if (statusFilter === 'overdue' && !rec.isOverdue) return false;
-          if (statusFilter === 'ontime' && rec.isOverdue) return false;
-          if (horseFilter !== 'ALL' && rec.horseId !== horseFilter) return false;
-          if (breedFilter !== 'ALL' && rec.breed !== breedFilter) return false;
-          if (this.statsSelectedSexes.length > 0 && !this.statsSelectedSexes.includes(rec.sex)) return false;
           if (keywordLower && !rec.searchableBlob.toLowerCase().includes(keywordLower)) return false;
           return true;
         });
@@ -3563,7 +3591,7 @@ const renderBubblePill = (ev) => {
         const uniqueHorseList = Object.values(uniqueHorsesMap).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
         const kpiTrimsLabel = document.getElementById('stats-kpi-trims-label');
-        if (statusFilter === 'training') {
+        if (isTrainingView) {
           kpiTrimsLabel.textContent = 'Training Days';
           document.getElementById('stats-kpi-trims').textContent = `${trainingMatchCount} (${trainingHoursSum.toFixed(1)}h)`;
         } else {
@@ -3573,15 +3601,33 @@ const renderBubblePill = (ev) => {
             : `${trimMatchCount}`;
         }
 
-        document.getElementById('stats-kpi-entities').textContent = statusFilter === 'training'
+        document.getElementById('stats-kpi-entities').textContent = isTrainingView
           ? `${trainingHoursSum.toFixed(1)}h`
           : uniqueHorseList.length;
-        document.getElementById('stats-kpi-subentities').textContent = statusFilter === 'training'
+        document.getElementById('stats-kpi-subentities').textContent = isTrainingView
           ? 'Total training hours'
           : `${uniqueStables.size} ${uniqueStables.size === 1 ? 'stable' : 'stables'}${trainingMatchCount > 0 ? ` • ${trainingHoursSum.toFixed(1)}h train` : ''}`;
-        document.getElementById('stats-kpi-overdue').textContent = overdueCount;
-        document.getElementById('stats-kpi-overdue-avg').textContent =
-          overdueCount > 0 ? `Avg +${Math.round(overdueDaysSum / overdueCount)}d late` : 'No past-cycle intervals';
+        const thirdKpiLabel = document.getElementById('stats-kpi-overdue-label');
+        const thirdKpiValue = document.getElementById('stats-kpi-overdue');
+        const thirdKpiSub = document.getElementById('stats-kpi-overdue-avg');
+        if (isTrainingView) {
+          const trainingTypes = [...new Set(matched.map(m => m.stable).filter(Boolean))];
+          if (thirdKpiLabel) thirdKpiLabel.textContent = 'Training Types';
+          if (thirdKpiValue) thirdKpiValue.textContent = trainingTypes.length;
+          if (thirdKpiSub) thirdKpiSub.textContent = trainingTypes.join(' · ') || 'No training types';
+          thirdKpiValue?.classList.remove('text-rose-800');
+          thirdKpiValue?.classList.add('text-lilac-900');
+          thirdKpiLabel?.classList.remove('text-rose-700');
+          thirdKpiLabel?.classList.add('text-lilac-600');
+        } else {
+          if (thirdKpiLabel) thirdKpiLabel.textContent = 'Past-cycle trims';
+          if (thirdKpiValue) thirdKpiValue.textContent = overdueCount;
+          if (thirdKpiSub) thirdKpiSub.textContent = overdueCount > 0 ? `Avg +${Math.round(overdueDaysSum / overdueCount)}d late` : 'No past-cycle intervals';
+          thirdKpiValue?.classList.add('text-rose-800');
+          thirdKpiValue?.classList.remove('text-lilac-900');
+          thirdKpiLabel?.classList.add('text-rose-700');
+          thirdKpiLabel?.classList.remove('text-lilac-600');
+        }
 
         const rangeBadge = document.getElementById('stats-date-range-badge');
         if (startDate && endDate) rangeBadge.textContent = `${this.formatPrettyDate(startDate)} – ${this.formatPrettyDate(endDate)}`;
@@ -3593,7 +3639,7 @@ const renderBubblePill = (ev) => {
         const chipsBar = document.getElementById('stats-horse-chips-bar');
         const chipsList = document.getElementById('stats-horse-chips-list');
         const clearChipBtn = document.getElementById('stats-clear-chip-horse-btn');
-        if (uniqueHorseList.length > 0) {
+        if (!isTrainingView && uniqueHorseList.length > 0) {
           chipsBar.classList.remove('hidden');
           clearChipBtn.classList.toggle('hidden', horseFilter === 'ALL');
           chipsList.innerHTML = uniqueHorseList.map(h => {
@@ -3637,13 +3683,18 @@ const renderBubblePill = (ev) => {
           }
 
           if (item.recordKind === 'training') {
+            const isFarrierTraining = item.stable === 'Registered Farrier';
+            const trainingRowTone = isFarrierTraining
+              ? 'border-amber-200 hover:border-amber-400 bg-amber-50/80 hover:bg-amber-50'
+              : 'border-emerald-200 hover:border-emerald-400 bg-emerald-50/80 hover:bg-emerald-50';
+            const trainingBadgeTone = isFarrierTraining ? 'bg-amber-500' : 'bg-emerald-600';
             return `
               <div onclick="app.openTrainingModal('${item.trainingId}')"
-                class="px-3 py-2 rounded-xl border border-periwinkle-200 hover:border-periwinkle-500 bg-periwinkle-50/70 hover:bg-periwinkle-50 transition cursor-pointer">
+                class="px-3 py-2 rounded-xl border ${trainingRowTone} transition cursor-pointer">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <div class="flex items-center gap-1.5 min-w-0">
                     <span class="font-bold text-lilac-500 w-12 shrink-0">${shortDate}</span>
-                    <span class="px-1.5 py-0.2 rounded bg-periwinkle-500 text-white text-[10px] font-extrabold shrink-0">Training</span>
+                    <span class="px-1.5 py-0.2 rounded ${trainingBadgeTone} text-white text-[10px] font-extrabold shrink-0">Training</span>
                     <span class="font-extrabold text-lilac-900 truncate">${this.escapeHTML(item.horseName)}</span>
                   </div>
                   <span class="px-1.5 py-0.5 rounded bg-white border border-periwinkle-200 text-lilac-900 text-[10px] font-extrabold shrink-0">${item.hours.toFixed(1)} hrs</span>
@@ -3710,7 +3761,7 @@ const renderBubblePill = (ev) => {
                       <div class="flex items-center gap-2 min-w-0">
                         <span class="text-xs sm:text-sm font-extrabold text-lilac-900 truncate">${monthLabel}</span>
                         <span class="px-2 py-0.5 rounded-lg bg-lilac-500 text-white text-[11px] font-extrabold shrink-0">
-                          ${items.length} ${items.length === 1 ? 'trim' : 'trims'}
+                          ${items.length} ${this.statsRecordType === 'trainings' ? (items.length === 1 ? 'training day' : 'training days') : (items.length === 1 ? 'trim' : 'trims')}
                         </span>
                         ${monthOverdue > 0 ? `
                           <span class="px-2 py-0.5 rounded-lg bg-rose-100 text-rose-800 text-[10px] font-extrabold shrink-0">
@@ -3771,12 +3822,17 @@ const renderBubblePill = (ev) => {
                     <div class="w-full flex flex-col-reverse gap-1.5 mb-2">
                       ${items.map(item => {
                         if (item.recordKind === 'training') {
+                          const isFarrierTraining = item.stable === 'Registered Farrier';
+                          const trainingCardTone = isFarrierTraining
+                            ? 'bg-amber-50 border-amber-200 hover:border-amber-400'
+                            : 'bg-emerald-50 border-emerald-200 hover:border-emerald-400';
+                          const trainingBadgeTone = isFarrierTraining ? 'bg-amber-500' : 'bg-emerald-600';
                           return `
                             <div onclick="app.openTrainingModal('${item.trainingId}')"
-                              class="w-full rounded-xl border bg-periwinkle-50 border-periwinkle-200 hover:border-periwinkle-500 p-2 shadow-2xs cursor-pointer transition text-left space-y-1">
+                              class="w-full rounded-xl border ${trainingCardTone} p-2 shadow-2xs cursor-pointer transition text-left space-y-1">
                               <div class="flex items-center justify-between gap-1">
                                 <span class="text-xs font-extrabold text-lilac-900 truncate">${this.escapeHTML(item.horseName)}</span>
-                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-periwinkle-500 text-white shrink-0">${item.hours.toFixed(1)}h</span>
+                                <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${trainingBadgeTone} text-white shrink-0">${item.hours.toFixed(1)}h</span>
                               </div>
                               <p class="text-[10px] font-semibold text-lilac-600 truncate">${this.escapeHTML(item.stable)}</p>
                             </div>
@@ -4015,7 +4071,7 @@ const renderBubblePill = (ev) => {
         document.getElementById('modal-trim-title').textContent = horse ? `Log Trim #${(horse.trims || []).length + 1}` : 'New Trim Record';
       },
 
-      openTrimModal(horseId = null, trimId = null) {
+      openTrimModal(horseId = null, trimId = null, dateISO = null) {
         const horse = horseId ? this.state.horses.find(h => String(h.id) === String(horseId)) : null;
         if (horseId && !horse) return;
         const isEditing = !!trimId;
@@ -4051,7 +4107,7 @@ const renderBubblePill = (ev) => {
           };
         } else {
           document.getElementById('modal-trim-title').textContent = horse ? `Log Trim #${(horse.trims || []).length + 1}` : 'New Trim Record';
-          document.getElementById('trim-date').value = new Date().toISOString().split('T')[0];
+          document.getElementById('trim-date').value = dateISO || new Date().toISOString().split('T')[0];
           document.getElementById('trim-hoof-scope').value = 'All 4 Hooves';
           document.getElementById('trim-notes').value = '';
           this.draftTrim = {
@@ -4363,8 +4419,16 @@ const renderBubblePill = (ev) => {
         }
 
         this.saveState();
+        const calendarReturnDate = this.calendarReturnDate;
         this.closeModal('modal-trim');
-        this.setView('detail', horse.id);
+        if (calendarReturnDate) {
+          this.overviewCalSelectedDate = calendarReturnDate;
+          this.scheduleDisplayMode = 'calendar';
+          this.setView('overview');
+          this.setScheduleDisplayMode('calendar');
+        } else {
+          this.setView('detail', horse.id);
+        }
       },
 
       confirmDeleteTrim(horseId, trimId) {
@@ -4385,7 +4449,7 @@ const renderBubblePill = (ev) => {
       /* ---------------------------------------------------------
          TRAINING DAYS (FARRIER / COACHING + SUPERVISED TRIMS)
          --------------------------------------------------------- */
-      openTrainingModal(trainingId = null) {
+      openTrainingModal(trainingId = null, dateISO = null) {
         if (!Array.isArray(this.state.trainingDays)) this.state.trainingDays = [];
 
         if (trainingId) {
@@ -4405,7 +4469,7 @@ const renderBubblePill = (ev) => {
           document.getElementById('form-training').reset();
           document.getElementById('training-id').value = '';
           document.getElementById('training-type').value = 'Registered Farrier';
-          document.getElementById('training-date').value = new Date().toISOString().split('T')[0];
+          document.getElementById('training-date').value = dateISO || new Date().toISOString().split('T')[0];
           document.getElementById('training-start-time').value = '09:00';
           document.getElementById('training-end-time').value = '13:00';
           this.draftTrainingLinkedTrimIds = [];
@@ -4524,8 +4588,14 @@ const renderBubblePill = (ev) => {
         }
 
         this.saveState();
+        const calendarReturnDate = this.calendarReturnDate;
         this.closeModal('modal-training');
-        if (this.currentView === 'statistics') this.renderStatistics();
+        if (calendarReturnDate) {
+          this.overviewCalSelectedDate = calendarReturnDate;
+          this.scheduleDisplayMode = 'calendar';
+          this.setView('overview');
+          this.setScheduleDisplayMode('calendar');
+        } else if (this.currentView === 'statistics') this.renderStatistics();
         else if (this.currentView === 'detail') this.renderHorseDetail(this.activeHorseId);
         else this.renderOverview();
       },
@@ -4661,6 +4731,7 @@ self.addEventListener('fetch', e => {
       closeModal(id) {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
+        if (id === 'modal-trim' || id === 'modal-training') this.calendarReturnDate = null;
       },
 
       openConfirm(title, message, onProceed) {
