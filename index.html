@@ -277,7 +277,12 @@
         </div>
         <div class="bg-white rounded-2xl border border-lilac-200 shadow-card overflow-hidden">
           <button type="button" onclick="app.toggleHomeRecords('trainings')" class="w-full p-4 flex items-center gap-2 text-left hover:bg-lilac-50"><svg class="w-5 h-5 text-periwinkle-600" viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-book" x="0" y="0" width="100" height="100"/></svg><span class="font-extrabold text-lilac-900">Training Days</span><span id="home-training-record-total" class="ml-auto text-xs font-extrabold text-lilac-600">Total: 0</span><svg id="home-trainings-chevron" class="w-4 h-4 text-lilac-500 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
-          <div id="home-training-records" class="hidden border-t border-lilac-100 p-3 space-y-3"><div class="flex flex-wrap gap-1.5"><button onclick="app.setHomeTrainingRecordFilter('all')" id="home-trainings-filter-all" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-500 text-white">All</button><button onclick="app.setHomeTrainingRecordFilter('upcoming')" id="home-trainings-filter-upcoming" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-100 text-lilac-700">Upcoming</button><button onclick="app.setHomeTrainingRecordFilter('completed')" id="home-trainings-filter-completed" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-100 text-lilac-700">Completed</button></div><div id="home-training-record-list" class="space-y-2 max-h-[420px] overflow-y-auto overscroll-contain pr-1"></div></div>
+          <div id="home-training-records" class="hidden border-t border-lilac-100 p-3 space-y-3">
+            <div class="rounded-xl bg-periwinkle-50/70 border border-periwinkle-100 px-3 py-2 space-y-1">
+              <p class="text-[11px] font-semibold text-lilac-700">Praktikum Days completed: <strong id="home-praktikum-days" class="text-lilac-900">0.0</strong></p>
+              <p class="text-[11px] font-semibold text-lilac-700">Praktikum Hours completed: <strong id="home-praktikum-hours" class="text-lilac-900">0.0 hours</strong></p>
+            </div>
+            <div class="flex flex-wrap gap-1.5"><button onclick="app.setHomeTrainingRecordFilter('all')" id="home-trainings-filter-all" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-500 text-white">All</button><button onclick="app.setHomeTrainingRecordFilter('upcoming')" id="home-trainings-filter-upcoming" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-100 text-lilac-700">Upcoming</button><button onclick="app.setHomeTrainingRecordFilter('completed')" id="home-trainings-filter-completed" class="px-3 py-1.5 rounded-lg text-[11px] font-extrabold bg-lilac-100 text-lilac-700">Completed</button></div><div id="home-training-record-list" class="space-y-2 max-h-[420px] overflow-y-auto overscroll-contain pr-1"></div></div>
         </div>
       </section>
       <button type="button" onclick="app.setView('compare')" class="w-full bg-periwinkle-50 hover:bg-periwinkle-100 border border-periwinkle-200 rounded-2xl p-4 flex items-center gap-3 text-left transition">
@@ -341,7 +346,7 @@
           <span class="font-extrabold text-lilac-900">Horses</span><span id="directory-total-count" class="ml-auto text-xs font-extrabold text-lilac-600">Total: 0</span>
           <svg id="directory-list-chevron" class="w-4 h-4 text-lilac-500 transition-transform rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div id="horse-directory-list" class="border-t border-lilac-100 p-3 space-y-2 max-h-[420px] overflow-y-auto overscroll-contain pr-2"></div>
+        <div id="horse-directory-list" class="border-t border-lilac-100 p-3 space-y-2 max-h-[420px] overflow-y-auto overscroll-contain touch-pan-y pr-2" style="-webkit-overflow-scrolling: touch; touch-action: pan-y; overscroll-behavior-y: contain; min-height: 0;"></div>
       </div>
     </section>
 
@@ -682,9 +687,19 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Age (Years) *</label>
-            <input type="number" id="horse-age" min="0" max="45" step="1" required placeholder="e.g., 8"
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Birth Year</label>
+            <input type="number" id="horse-birth-year" min="1950" max="2100" step="1" placeholder="e.g., 2018"
+              oninput="app.syncHorseAgeFields('birthYear')"
               class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Age (Years)</label>
+            <input type="number" id="horse-age" min="0" max="60" step="1" placeholder="Enter age"
+              oninput="app.syncHorseAgeFields('age')"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-medium" />
+          </div>
+          <div class="col-span-2">
+            <p class="text-[10px] text-lilac-500">Enter either the birth year or current age. The other field updates automatically, and age increases when the calendar year changes.</p>
           </div>
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Sex *</label>
@@ -1891,7 +1906,8 @@
             stable: String(h.stable || h.barn || h.barnName || h.yard || 'Home Barn').trim(),
             owner: String(h.owner || h.ownerName || '').trim(),
             contact: String(h.contact || h.phone || h.email || '').trim(),
-            age: Number(h.age) || 0,
+            birthYear: Number(h.birthYear) || (Number(h.age) > 0 ? new Date().getFullYear() - Number(h.age) : null),
+            age: Number(h.birthYear) ? Math.max(0, new Date().getFullYear() - Number(h.birthYear)) : (Number(h.age) || 0),
             sex: ['Mare', 'Gelding', 'Stallion'].includes(h.sex) ? h.sex : 'Mare',
             breed: String(h.breed || 'Mixed').trim(),
             trimCycleWeeks: Number(h.trimCycleWeeks || h.cycleWeeks || h.cycle) || 6,
@@ -2556,6 +2572,17 @@ const renderBubblePill = (ev) => {
         const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
         setText('home-trim-record-total', `Total: ${totalTrims}`);
         setText('home-training-record-total', `Total: ${trainingDays.length}`);
+        // Praktikum totals include only entries explicitly marked Registered Farrier.
+        const practikumEntries = trainingDays.filter(t => t.type === 'Registered Farrier');
+        const practikumHours = practikumEntries.reduce((sum, t) => sum + (Number(t.hours) || 0), 0);
+        const practikumDays = practikumEntries.reduce((sum, t) => {
+          const hours = Number(t.hours) || 0;
+          if (hours >= 6) return sum + 1;
+          if (hours >= 3.5 && hours < 6) return sum + 0.5;
+          return sum;
+        }, 0);
+        setText('home-praktikum-days', practikumDays.toFixed(1));
+        setText('home-praktikum-hours', `${practikumHours.toFixed(1)} hours`);
 
         const today = new Date(); today.setHours(0,0,0,0);
         const isoToday = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -2633,7 +2660,6 @@ const renderBubblePill = (ev) => {
         if (!container) return;
         const trainings = [...(this.state.trainingDays || [])].sort((a, b) => b.date.localeCompare(a.date));
         const totalHours = trainings.reduce((sum, td) => sum + (Number(td.hours) || 0), 0);
-
         // Map trimId -> "Horse #Trim" for quick supervised badges
         const trimLookup = {};
         (this.state.horses || []).forEach(h => {
@@ -2741,7 +2767,7 @@ const renderBubblePill = (ev) => {
                 <span class="px-2.5 py-0.5 rounded-lg border text-xs font-extrabold ${statusBadge}">${metrics.statusLabel}</span>
               </div>
               <p class="text-xs sm:text-sm font-semibold text-lilac-600">
-                ${this.escapeHTML(horse.stable || 'Home Barn')} &bull; ${horse.age} yrs &bull; ${this.escapeHTML(horse.sex)} &bull; ${this.escapeHTML(horse.breed)}
+                ${this.escapeHTML(horse.stable || 'Home Barn')} &bull; ${this.getHorseAge(horse)} yrs &bull; ${this.escapeHTML(horse.sex)} &bull; ${this.escapeHTML(horse.breed)}
               </p>
             </div>
 
@@ -3785,6 +3811,38 @@ const renderBubblePill = (ev) => {
       /* ---------------------------------------------------------
          ADD / EDIT / DELETE HORSE & TRIM MODALS
          --------------------------------------------------------- */
+      getHorseAge(horse) {
+        const birthYear = Number(horse?.birthYear);
+        if (birthYear > 0) return Math.max(0, new Date().getFullYear() - birthYear);
+        return Number(horse?.age) || 0;
+      },
+
+      syncHorseAgeFields(changedField) {
+        const birthYearInput = document.getElementById('horse-birth-year');
+        const ageInput = document.getElementById('horse-age');
+        if (!birthYearInput || !ageInput) return;
+        const currentYear = new Date().getFullYear();
+        if (changedField === 'birthYear' && birthYearInput.value !== '') {
+          const year = Number(birthYearInput.value);
+          if (Number.isInteger(year) && year >= 1950 && year <= currentYear) {
+            ageInput.value = String(currentYear - year);
+          } else {
+            ageInput.value = '';
+          }
+        } else if (changedField === 'age' && ageInput.value !== '') {
+          const age = Number(ageInput.value);
+          if (Number.isInteger(age) && age >= 0 && age <= 60) {
+            birthYearInput.value = String(currentYear - age);
+          } else {
+            birthYearInput.value = '';
+          }
+        } else if (changedField === 'birthYear') {
+          ageInput.value = '';
+        } else {
+          birthYearInput.value = '';
+        }
+      },
+
       openHorseModal(horseId = null) {
         this.horseModalReturnToTrim = false;
         const stables = [...new Set((this.state.horses || []).map(h => h.stable).filter(Boolean))].sort();
@@ -3800,7 +3858,8 @@ const renderBubblePill = (ev) => {
           document.getElementById('horse-stable').value = h.stable || '';
           document.getElementById('horse-owner').value = h.owner || '';
           document.getElementById('horse-contact').value = h.contact || '';
-          document.getElementById('horse-age').value = h.age;
+          document.getElementById('horse-birth-year').value = h.birthYear || (h.age ? new Date().getFullYear() - Number(h.age) : '');
+          document.getElementById('horse-age').value = this.getHorseAge(h) || '';
           document.getElementById('horse-sex').value = h.sex;
           document.getElementById('horse-breed').value = h.breed;
           document.getElementById('horse-cycle-weeks').value = String(h.trimCycleWeeks || 6);
@@ -3809,6 +3868,8 @@ const renderBubblePill = (ev) => {
           document.getElementById('modal-horse-title').textContent = 'Add New Horse';
           document.getElementById('form-horse').reset();
           document.getElementById('horse-id').value = '';
+          document.getElementById('horse-birth-year').value = '';
+          document.getElementById('horse-age').value = '';
           document.getElementById('horse-cycle-weeks').value = '6';
         }
         this.openModal('modal-horse');
@@ -3828,18 +3889,21 @@ const renderBubblePill = (ev) => {
         const stable = document.getElementById('horse-stable').value.trim() || 'Home Barn';
         const owner = document.getElementById('horse-owner').value.trim();
         const contact = document.getElementById('horse-contact').value.trim();
-        const age = Number(document.getElementById('horse-age').value) || 0;
+        const birthYearValue = document.getElementById('horse-birth-year').value.trim();
+        const ageValue = document.getElementById('horse-age').value.trim();
+        const birthYear = birthYearValue ? Number(birthYearValue) : (ageValue ? new Date().getFullYear() - Number(ageValue) : null);
+        const age = birthYear ? Math.max(0, new Date().getFullYear() - birthYear) : 0;
         const sex = document.getElementById('horse-sex').value;
         const breed = document.getElementById('horse-breed').value.trim();
         const trimCycleWeeks = Number(document.getElementById('horse-cycle-weeks').value) || 6;
         const notes = document.getElementById('horse-notes').value.trim();
 
-        if (!name || !breed) return;
+        if (!name || !breed || (!birthYearValue && !ageValue) || (birthYearValue && (!Number.isInteger(birthYear) || birthYear < 1950 || birthYear > new Date().getFullYear())) || (ageValue && (!Number.isInteger(Number(ageValue)) || Number(ageValue) < 0 || Number(ageValue) > 60))) return;
 
         if (id) {
           const horse = this.state.horses.find(h => h.id === id);
           if (horse) {
-            Object.assign(horse, { name, stable, owner, contact, age, sex, breed, trimCycleWeeks, notes });
+            Object.assign(horse, { name, stable, owner, contact, birthYear, age, sex, breed, trimCycleWeeks, notes });
           }
           this.saveState();
           this.closeModal('modal-horse');
@@ -3858,6 +3922,7 @@ const renderBubblePill = (ev) => {
             stable,
             owner,
             contact,
+            birthYear,
             age,
             sex,
             breed,
