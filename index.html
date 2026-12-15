@@ -252,7 +252,7 @@
       </div>
       <!-- Quick actions: available from both Home and Trim & Training -->
       <section class="bg-white/95 rounded-2xl border border-lilac-200/90 p-4 shadow-card space-y-3">
-        <div><h2 class="text-sm font-extrabold uppercase tracking-wide text-lilac-700">Experience loading - one entry at a time</h2></div>
+        <div class="min-w-0"><h2 class="text-sm sm:text-base font-extrabold leading-tight tracking-normal text-lilac-800">Experience loading</h2><p class="mt-0.5 text-xs text-lilac-600">One entry at a time</p></div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="app.openTrimFromHome()" class="rounded-xl bg-lilac-500 hover:bg-lilac-600 text-white font-extrabold text-sm py-3 px-3 shadow-2xs transition flex items-center justify-center gap-2">
             <svg class="w-5 h-5" viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-hoof" x="0" y="0" width="100" height="100"/></svg>
@@ -883,7 +883,7 @@
             <label class="block text-xs font-bold uppercase tracking-wider text-lilac-700 mb-1">Training Type *</label>
             <select id="training-type" required
               class="w-full px-3.5 py-2.5 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm font-bold text-lilac-900">
-              <option value="Registered Farrier">Registered Farrier</option>
+              <option value="Registered Farrier">Registered Trimmer/Farrier</option>
               <option value="Online Coaching">Online Coaching</option>
               <option value="Clinic / Workshop">Clinic / Workshop</option>
               <option value="Cadaver / Anatomy Study">Cadaver / Anatomy Study</option>
@@ -2616,7 +2616,7 @@ const renderBubblePill = (ev) => {
             const tone = upcoming ? (r.metrics.status === 'overdue' ? 'bg-rose-100 text-rose-800' : r.metrics.status === 'duesoon' ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800') : 'bg-lilac-100 text-lilac-700';
             const dateLabel = this.formatPrettyDate(r.date);
             const action = upcoming ? `app.setView('detail','${r.horse.id}')` : `app.openTrimModal('${r.horse.id}','${r.trim.id}')`;
-            return `<button type="button" onclick="${action}" class="w-full text-left rounded-xl border border-lilac-100 p-3 flex items-center gap-2.5 hover:border-lilac-300"><span class="min-w-0 flex-1"><strong class="block text-xs text-lilac-900">${this.escapeHTML(r.horse.name)}</strong><span class="block text-[11px] text-lilac-500">${upcoming ? 'Estimated due' : 'Trim completed'} · ${dateLabel}</span></span><span class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${tone}">${label}</span></button>`;
+            return `<button type="button" onclick="${action}" class="w-full text-left rounded-xl border border-periwinkle-200 bg-periwinkle-50 p-3 flex items-center gap-2.5 hover:border-periwinkle-300 hover:bg-periwinkle-100 transition"><span class="min-w-0 flex-1"><strong class="block text-xs text-lilac-900">${this.escapeHTML(r.horse.name)}</strong><span class="block text-[11px] text-lilac-600">${upcoming ? 'Estimated due' : 'Trim completed'} · ${dateLabel}</span></span><span class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${tone}">${label}</span></button>`;
           }).join('') : '<div class="rounded-xl bg-lilac-50 p-4 text-center text-xs text-lilac-500">No trim records match these filters.</div>';
         }
         const statusSelect = document.getElementById('home-trim-status-filter');
@@ -2632,7 +2632,12 @@ const renderBubblePill = (ev) => {
         if (trainingList && this.homeRecordsExpanded.trainings) {
           trainingList.innerHTML = trainingRows.length ? trainingRows.map(t => {
             const upcoming = t.date > isoToday;
-            return `<button type="button" onclick="app.openTrainingModal('${t.id}')" class="w-full text-left rounded-xl border border-lilac-100 p-3 flex items-center gap-2.5 hover:border-lilac-300"><svg class="w-5 h-5 shrink-0 text-periwinkle-600" viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-book" x="0" y="0" width="100" height="100"/></svg><span class="min-w-0 flex-1"><strong class="block text-xs text-lilac-900">${this.escapeHTML(t.title || 'Training day')}</strong><span class="block text-[11px] text-lilac-500">${this.formatPrettyDate(t.date)} · ${this.escapeHTML(t.type || 'Training')}</span></span><span class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${upcoming?'bg-periwinkle-100 text-periwinkle-800':'bg-lilac-100 text-lilac-700'}">${upcoming?'Upcoming':'Completed'}</span></button>`;
+            const isFarrier = t.type === 'Registered Farrier';
+            const isCoaching = t.type === 'Online Coaching';
+            const typeTone = isFarrier ? 'bg-amber-100 text-amber-900 border-amber-200' : isCoaching ? 'bg-emerald-100 text-emerald-900 border-emerald-200' : 'bg-periwinkle-100 text-periwinkle-800 border-periwinkle-200';
+            const typeLabel = isFarrier ? 'Registered Trimmer/Farrier' : (t.type || 'Training');
+            const rowTone = isFarrier ? 'border-amber-200 bg-amber-50/40' : isCoaching ? 'border-emerald-200 bg-emerald-50/40' : 'border-lilac-100';
+            return `<button type="button" onclick="app.openTrainingModal('${t.id}')" class="w-full text-left rounded-xl border ${rowTone} p-3 flex items-center gap-2.5 hover:border-lilac-300"><svg class="w-5 h-5 shrink-0 text-periwinkle-600" viewBox="0 0 100 100" aria-hidden="true"><use href="#icon-book" x="0" y="0" width="100" height="100"/></svg><span class="min-w-0 flex-1"><strong class="block text-xs text-lilac-900">${this.escapeHTML(t.title || 'Training day')}</strong><span class="block text-[11px] text-lilac-500">${this.formatPrettyDate(t.date)}</span><span class="inline-block mt-1 px-1.5 py-0.5 rounded-md border text-[9px] font-extrabold ${typeTone}">${this.escapeHTML(typeLabel)}</span></span><span class="px-2 py-1 rounded-lg text-[10px] font-extrabold ${upcoming?'bg-periwinkle-100 text-periwinkle-800':'bg-lilac-100 text-lilac-700'}">${upcoming?'Upcoming':'Completed'}</span></button>`;
           }).join('') : '<div class="rounded-xl bg-lilac-50 p-4 text-center text-xs text-lilac-500">No training days match this filter.</div>';
         }
       },
@@ -2696,19 +2701,24 @@ const renderBubblePill = (ev) => {
 
           ${trainings.length === 0 ? `
             <p class="text-xs text-lilac-500 bg-lilac-50/70 rounded-xl px-3 py-2 border border-lilac-100">
-              No training days logged yet. Tap <strong>+ Add</strong> to record registered farrier days or coaching.
+              No training days logged yet. Tap <strong>+ Add</strong> to record registered trimmer/farrier days or online coaching.
             </p>
           ` : `
             <div class="space-y-2 max-h-[348px] overflow-y-auto pr-1">
               ${trainings.map(td => {
                 const linkedLabels = (td.linkedTrimIds || []).map(tid => trimLookup[tid]).filter(Boolean);
+                const isFarrier = td.type === 'Registered Farrier';
+                const isCoaching = td.type === 'Online Coaching';
+                const cardTone = isFarrier ? 'border-amber-200 bg-amber-50/60 hover:bg-amber-50' : isCoaching ? 'border-emerald-200 bg-emerald-50/60 hover:bg-emerald-50' : 'border-periwinkle-200 bg-periwinkle-50/60 hover:bg-periwinkle-50';
+                const badgeTone = isFarrier ? 'bg-amber-500 text-white' : isCoaching ? 'bg-emerald-600 text-white' : 'bg-periwinkle-500 text-white';
+                const typeLabel = isFarrier ? 'Registered Trimmer/Farrier' : (td.type || 'Training');
                 return `
                   <div onclick="app.openTrainingModal('${td.id}')"
-                    class="rounded-xl border border-periwinkle-200 bg-periwinkle-50/60 hover:bg-periwinkle-50 p-2.5 cursor-pointer transition space-y-1">
+                    class="rounded-xl border ${cardTone} p-2.5 cursor-pointer transition space-y-1">
                     <div class="flex items-center justify-between gap-1.5">
                       <div class="flex items-center gap-1.5 min-w-0">
                         ${bookIconSVG}
-                        <span class="px-1.5 py-0.5 rounded bg-periwinkle-500 text-white text-[9px] font-extrabold truncate">${this.escapeHTML(td.type)}</span>
+                        <span class="px-1.5 py-0.5 rounded ${badgeTone} text-[9px] font-extrabold truncate">${this.escapeHTML(typeLabel)}</span>
                       </div>
                       <span class="text-[10px] font-extrabold text-lilac-900 shrink-0">${this.formatPrettyDate(td.date)} &bull; ${Number(td.hours || 0).toFixed(1)}h</span>
                     </div>
