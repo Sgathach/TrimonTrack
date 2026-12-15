@@ -309,7 +309,7 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Stage</label><select id="compare-stage-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="both">Before &amp; After</option><option value="after">After Trim Only</option><option value="before">Before Trim Only</option></select></div>
-          <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label><select id="compare-slot-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="all">All 7 Photo Views</option><option value="hooves">4 Hooves Only (FL, FR, HL, HR)</option><option value="fl">Front Left (FL)</option><option value="fr">Front Right (FR)</option><option value="bl">Hind Left (HL)</option><option value="br">Hind Right (HR)</option><option value="ltzApp">LTZ Hoof App</option><option value="leftSide">Left Side (Full Horse)</option><option value="rightSide">Right Side (Full Horse)</option></select></div>
+          <div><label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Photo Slot</label><select id="compare-slot-filter" onchange="app.renderComparison()" class="w-full px-3 py-2 rounded-xl bg-periwinkle-50 border border-periwinkle-200 text-xs sm:text-sm font-bold text-lilac-900"><option value="all">All Photo Views</option><option value="hooves">4 Hooves Only (FL, FR, HL, HR)</option><option value="fl">Front Left (FL)</option><option value="fr">Front Right (FR)</option><option value="bl">Hind Left (HL)</option><option value="br">Hind Right (HR)</option><option value="ltzApp">LTZ Hoof App (Shared)</option><option value="leftSide">Left Side (Additional)</option><option value="rightSide">Right Side (Additional)</option></select></div>
         </div>
         <div id="compare-output-container"></div>
       </section>
@@ -1043,7 +1043,6 @@
       { key: 'fr', label: 'Front Right', short: 'FR', group: 'hoof', placeholder: 'e.g., FR lateral wall & heel' },
       { key: 'bl', label: 'Hind Left', short: 'HL', group: 'hoof', placeholder: 'e.g., HL frog & heel symmetry' },
       { key: 'br', label: 'Hind Right', short: 'HR', group: 'hoof', placeholder: 'e.g., HR sole concavity' },
-      { key: 'ltzApp', label: 'LTZ Hoof App', short: 'LTZ App', group: 'app', placeholder: 'LTZ Hoof App screenshot / measurement view' },
       { key: 'leftSide', label: 'Left Side', short: 'Left Side', group: 'side', placeholder: 'Full horse left profile stance' },
       { key: 'rightSide', label: 'Right Side', short: 'Right Side', group: 'side', placeholder: 'Full horse right profile stance' }
     ];
@@ -1906,7 +1905,12 @@
                 .replace(/Back Right \(BR\)/i, 'Hind Right (HR)'),
               notes: String(t.notes || t.note || '').trim(),
               beforePhotos: normalizePhotos(t.beforePhotos || t.before),
-              afterPhotos: normalizePhotos(t.afterPhotos || t.after)
+              afterPhotos: normalizePhotos(t.afterPhotos || t.after),
+              ltzAppPhoto: (() => {
+                const normalizeOne = value => typeof value === 'string' ? { img: value, desc: '' } : (value && typeof value === 'object' ? { img: value.img || value.url || value.dataUrl || '', desc: value.desc || value.caption || value.note || '' } : { img: '', desc: '' });
+                const shared = normalizeOne(t.ltzAppPhoto || t.ltzApp || (t.beforePhotos || t.before || {}).ltzApp || (t.afterPhotos || t.after || {}).ltzApp);
+                return shared;
+              })()
             }))
           };
         });
@@ -2805,7 +2809,6 @@ const renderBubblePill = (ev) => {
             const stageLabel = stage === 'before' ? 'Before Trim' : 'After Trim';
             const photosObj = stage === 'before' ? (trim.beforePhotos || {}) : (trim.afterPhotos || {});
             const hoofSlots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
-            const appSlots = PHOTO_SLOTS.filter(s => s.group === 'app');
             const sideSlots = PHOTO_SLOTS.filter(s => s.group === 'side');
 
             const renderSlotBox = (slot, heightCls) => {
@@ -2841,12 +2844,12 @@ const renderBubblePill = (ev) => {
                 <div class="grid grid-cols-2 gap-1.5">
                   ${hoofSlots.map(s => renderSlotBox(s, 'h-20 sm:h-24')).join('')}
                 </div>
-                <!-- LTZ Hoof App screenshot, above full-horse side views -->
-                ${appSlots.length ? `<div class="grid grid-cols-1 gap-1.5">${appSlots.map(s => renderSlotBox(s, 'h-20 sm:h-24')).join('')}</div>` : ''}
-                <!-- 1x2 Left/Right Full Horse Side Views Underneath -->
-                <div class="grid grid-cols-2 gap-1.5">
-                  ${sideSlots.map(s => renderSlotBox(s, 'h-16 sm:h-20')).join('')}
-                </div>
+                <details class="rounded-xl border border-lilac-200 bg-white overflow-hidden">
+                  <summary class="cursor-pointer px-2.5 py-2 text-[10px] font-extrabold text-lilac-700 hover:bg-lilac-50">Additional Photos · Horse Side Views</summary>
+                  <div class="grid grid-cols-2 gap-1.5 p-2">
+                    ${sideSlots.map(s => renderSlotBox(s, 'h-16 sm:h-20')).join('')}
+                  </div>
+                </details>
               </div>
             `;
           };
@@ -2871,6 +2874,14 @@ const renderBubblePill = (ev) => {
                   ${renderStageGrid('before')}
                   ${renderStageGrid('after')}
                 </div>
+                ${trim.ltzAppPhoto && trim.ltzAppPhoto.img ? `
+                  <section class="pt-3 border-t border-lilac-100 space-y-2">
+                    <h4 class="text-center text-xs font-extrabold uppercase tracking-wider text-lilac-700">LTZ Hoof App</h4>
+                    <button type="button" onclick="app.openLightbox('${horse.id}', '${trim.id}', 'shared', 'ltzAppPhoto')" class="block w-full max-w-xl mx-auto rounded-xl overflow-hidden border border-lilac-200 bg-lilac-50">
+                      <img src="${trim.ltzAppPhoto.img}" alt="LTZ Hoof App screenshot" class="w-full max-h-80 object-contain" />
+                      ${trim.ltzAppPhoto.desc ? `<span class="block px-3 py-2 text-xs text-lilac-700">${this.escapeHTML(trim.ltzAppPhoto.desc)}</span>` : ''}
+                    </button>
+                  </section>` : ''}
               </div>
             </details>
           `;
@@ -2948,33 +2959,36 @@ const renderBubblePill = (ev) => {
         if (!horse) return;
         const trim = (horse.trims || []).find(t => t.id === trimId);
         if (!trim) return;
-        const photosObj = stage === 'before' ? trim.beforePhotos : trim.afterPhotos;
-        const entry = photosObj && photosObj[slotKey];
+        const isShared = stage === 'shared' && slotKey === 'ltzAppPhoto';
+        const photosObj = isShared ? null : (stage === 'before' ? trim.beforePhotos : trim.afterPhotos);
+        const entry = isShared ? trim.ltzAppPhoto : (photosObj && photosObj[slotKey]);
         if (!entry || !entry.img) return;
 
-        const slotMeta = PHOTO_SLOTS.find(s => s.key === slotKey) || { label: slotKey };
+        const slotMeta = isShared ? { label: 'LTZ Hoof App' } : (PHOTO_SLOTS.find(s => s.key === slotKey) || { label: slotKey });
         document.getElementById('lightbox-title').textContent =
-          `${horse.name} • ${this.formatPrettyDate(trim.date)} • ${stage === 'before' ? 'Before' : 'After'} — ${slotMeta.label}`;
+          `${horse.name} • ${this.formatPrettyDate(trim.date)} • ${isShared ? 'Shared documentation' : (stage === 'before' ? 'Before' : 'After')} — ${slotMeta.label}`;
         document.getElementById('lightbox-img').src = entry.img;
         document.getElementById('lightbox-caption-bar').textContent =
-          entry.desc || `${slotMeta.label} (${stage === 'before' ? 'Before Trim' : 'After Trim'})`;
+          entry.desc || `${slotMeta.label}${isShared ? '' : ` (${stage === 'before' ? 'Before Trim' : 'After Trim'})`}`;
 
         const replaceBtn = document.getElementById('lightbox-replace-btn');
         const deleteBtn = document.getElementById('lightbox-delete-btn');
-        replaceBtn.classList.remove('hidden');
-        deleteBtn.classList.remove('hidden');
+        replaceBtn.classList.toggle('hidden', isShared);
+        deleteBtn.classList.toggle('hidden', isShared);
 
-        replaceBtn.onclick = () => {
-          this.closeModal('modal-lightbox');
-          this.triggerDirectSlotUpload(horseId, trimId, stage, slotKey);
-        };
-        deleteBtn.onclick = () => {
-          entry.img = '';
-          this.saveState();
-          this.closeModal('modal-lightbox');
-          this.renderHorseDetail(horseId);
-          this.showToast('Photo removed');
-        };
+        if (!isShared) {
+          replaceBtn.onclick = () => {
+            this.closeModal('modal-lightbox');
+            this.triggerDirectSlotUpload(horseId, trimId, stage, slotKey);
+          };
+          deleteBtn.onclick = () => {
+            entry.img = '';
+            this.saveState();
+            this.closeModal('modal-lightbox');
+            this.renderHorseDetail(horseId);
+            this.showToast('Photo removed');
+          };
+        }
 
         this.openModal('modal-lightbox');
       },
@@ -3085,10 +3099,11 @@ const renderBubblePill = (ev) => {
           container.innerHTML = '<div class="rounded-xl bg-lilac-50 p-4 text-center text-xs text-lilac-600">Choose two trim records that have been logged.</div>';
           return;
         }
+        const showLtzOnly = slotFilter === 'ltzApp';
         let slots = PHOTO_SLOTS;
         if (slotFilter === 'hooves') slots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
-        else if (slotFilter !== 'all') slots = PHOTO_SLOTS.filter(s => s.key === slotFilter);
-        const stages = stageFilter === 'both' ? ['before','after'] : [stageFilter];
+        else if (slotFilter !== 'all' && !showLtzOnly) slots = PHOTO_SLOTS.filter(s => s.key === slotFilter);
+        const stages = showLtzOnly ? [] : (stageFilter === 'both' ? ['before','after'] : [stageFilter]);
         const summary = item => `<div class="rounded-xl p-3 border border-lilac-200 bg-lilac-50/80 space-y-1"><div class="text-xs font-extrabold text-lilac-900">${this.escapeHTML(item.horse.name)}</div><div class="text-[10px] text-lilac-600">${this.escapeHTML(item.horse.stable || 'Home Barn')}</div><div class="flex items-center justify-between gap-2"><span class="px-2 py-0.5 rounded bg-lilac-500 text-white text-xs font-extrabold">Trim #${item.number}</span><span class="text-xs font-extrabold text-lilac-900">${this.formatPrettyDate(item.trim.date)}</span></div>${item.trim.notes ? `<p class="text-xs text-lilac-700">${this.escapeHTML(item.trim.notes)}</p>` : ''}</div>`;
         const photoCell = (item, stage, slot) => {
           const photos = stage === 'before' ? (item.trim.beforePhotos || {}) : (item.trim.afterPhotos || {});
@@ -3096,7 +3111,14 @@ const renderBubblePill = (ev) => {
           if (!entry.img) return `<div class="h-32 sm:h-40 rounded-xl border border-dashed border-lilac-200 bg-lilac-50/50 flex flex-col items-center justify-center text-center p-2"><span class="text-[11px] font-bold text-lilac-500">${slot.label}</span><span class="text-[10px] text-lilac-400">No ${stage} photo</span></div>`;
           return `<div onclick="app.openLightbox('${item.horse.id}','${item.trim.id}','${stage}','${slot.key}')" class="rounded-xl overflow-hidden border border-lilac-200 bg-white cursor-pointer group"><div class="h-32 sm:h-40 bg-lilac-100 overflow-hidden"><img src="${entry.img}" alt="${slot.label}" class="w-full h-full object-cover group-hover:scale-105 transition" /></div>${entry.desc ? `<p class="px-2.5 py-1.5 text-[11px] text-lilac-700 truncate">${this.escapeHTML(entry.desc)}</p>` : ''}</div>`;
         };
-        container.innerHTML = `<div class="bg-white rounded-2xl border border-lilac-200 p-3 sm:p-4 shadow-card space-y-4"><div class="grid grid-cols-2 gap-2.5">${summary(left)}${summary(right)}</div>${stages.map(stage => `<section class="space-y-3"><h3 class="text-sm font-extrabold uppercase tracking-wider ${stage==='before'?'text-lilac-500':'text-lilac-800'} border-b border-lilac-100 pb-2">${stage==='before'?'Before Trim':'After Trim'}</h3>${slots.map(slot => `<div class="space-y-1.5"><h4 class="text-[11px] font-extrabold uppercase tracking-wide text-lilac-700">${slot.label}</h4><div class="grid grid-cols-2 gap-2.5">${photoCell(left,stage,slot)}${photoCell(right,stage,slot)}</div></div>`).join('')}</section>`).join('')}</div>`;
+        const sharedLtzCell = item => {
+          const entry = item.trim.ltzAppPhoto || {};
+          if (!entry.img) return `<div class="h-32 sm:h-40 rounded-xl border border-dashed border-lilac-200 bg-lilac-50/50 flex items-center justify-center text-[11px] text-lilac-500">No LTZ screenshot</div>`;
+          return `<div onclick="app.openLightbox('${item.horse.id}','${item.trim.id}','shared','ltzAppPhoto')" class="rounded-xl overflow-hidden border border-lilac-200 bg-white cursor-pointer"><div class="h-32 sm:h-40 bg-lilac-50"><img src="${entry.img}" alt="LTZ Hoof App" class="w-full h-full object-contain" /></div>${entry.desc ? `<p class="px-2.5 py-1.5 text-[11px] text-lilac-700">${this.escapeHTML(entry.desc)}</p>` : ''}</div>`;
+        };
+        const stageMarkup = stages.map(stage => `<section class="space-y-3"><h3 class="text-sm font-extrabold uppercase tracking-wider ${stage==='before'?'text-lilac-500':'text-lilac-800'} border-b border-lilac-100 pb-2">${stage==='before'?'Before Trim':'After Trim'}</h3>${slots.map(slot => `<div class="space-y-1.5"><h4 class="text-[11px] font-extrabold uppercase tracking-wide text-lilac-700">${slot.label}</h4><div class="grid grid-cols-2 gap-2.5">${photoCell(left,stage,slot)}${photoCell(right,stage,slot)}</div></div>`).join('')}</section>`).join('');
+        const ltzMarkup = slotFilter === 'all' || showLtzOnly ? `<section class="space-y-3"><h3 class="text-center text-sm font-extrabold uppercase tracking-wider text-lilac-700 border-b border-lilac-100 pb-2">LTZ Hoof App · Shared</h3><div class="grid grid-cols-2 gap-2.5">${sharedLtzCell(left)}${sharedLtzCell(right)}</div></section>` : '';
+        container.innerHTML = `<div class="bg-white rounded-2xl border border-lilac-200 p-3 sm:p-4 shadow-card space-y-4"><div class="grid grid-cols-2 gap-2.5">${summary(left)}${summary(right)}</div>${stageMarkup}${ltzMarkup}</div>`;
       },
 
       /* ---------------------------------------------------------
@@ -3941,9 +3963,15 @@ const renderBubblePill = (ev) => {
           document.getElementById('trim-date').value = trim.date;
           document.getElementById('trim-hoof-scope').value = trim.hoofScope || 'All 4 Hooves';
           document.getElementById('trim-notes').value = trim.notes || '';
+          const beforeDraft = JSON.parse(JSON.stringify(trim.beforePhotos || createEmptyPhotoSet()));
+          const afterDraft = JSON.parse(JSON.stringify(trim.afterPhotos || createEmptyPhotoSet()));
+          const legacyLtz = beforeDraft.ltzApp || afterDraft.ltzApp || { img: '', desc: '' };
+          delete beforeDraft.ltzApp;
+          delete afterDraft.ltzApp;
           this.draftTrim = {
-            beforePhotos: JSON.parse(JSON.stringify(trim.beforePhotos || createEmptyPhotoSet())),
-            afterPhotos: JSON.parse(JSON.stringify(trim.afterPhotos || createEmptyPhotoSet()))
+            beforePhotos: beforeDraft,
+            afterPhotos: afterDraft,
+            ltzAppPhoto: JSON.parse(JSON.stringify(trim.ltzAppPhoto || legacyLtz))
           };
         } else {
           document.getElementById('modal-trim-title').textContent = horse ? `Log Trim #${(horse.trims || []).length + 1}` : 'New Trim Record';
@@ -3952,7 +3980,8 @@ const renderBubblePill = (ev) => {
           document.getElementById('trim-notes').value = '';
           this.draftTrim = {
             beforePhotos: createEmptyPhotoSet(),
-            afterPhotos: createEmptyPhotoSet()
+            afterPhotos: createEmptyPhotoSet(),
+            ltzAppPhoto: { img: '', desc: '' }
           };
           this.renderTrimHorseSelectors(horse ? horse.id : '');
         }
@@ -4106,7 +4135,6 @@ const renderBubblePill = (ev) => {
         const stage = this.activePhotoStage;
         const set = stage === 'before' ? this.draftTrim.beforePhotos : this.draftTrim.afterPhotos;
         const hoofSlots = PHOTO_SLOTS.filter(s => s.group === 'hoof');
-        const appSlots = PHOTO_SLOTS.filter(s => s.group === 'app');
         const sideSlots = PHOTO_SLOTS.filter(s => s.group === 'side');
 
         const renderEditorCard = (slot) => {
@@ -4148,19 +4176,50 @@ const renderBubblePill = (ev) => {
               ${hoofSlots.map(renderEditorCard).join('')}
             </div>
           </div>
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">LTZ Hoof App (Optional Screenshot)</span>
-            <div class="grid grid-cols-1 gap-2.5">
-              ${appSlots.map(renderEditorCard).join('')}
+          <div class="rounded-2xl border border-periwinkle-200 bg-periwinkle-50/50 p-3 space-y-2.5">
+            <div class="text-center">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-lilac-700">LTZ Hoof App</span>
+              <p class="text-[10px] text-lilac-500 mt-0.5">One shared screenshot showing Before &amp; After</p>
             </div>
+            ${this.draftTrim.ltzAppPhoto && this.draftTrim.ltzAppPhoto.img ? `
+              <div class="max-w-xl mx-auto space-y-2">
+                <div class="rounded-xl overflow-hidden border border-lilac-200 bg-white"><img src="${this.draftTrim.ltzAppPhoto.img}" alt="LTZ Hoof App screenshot" class="w-full max-h-64 object-contain" /></div>
+                <div class="flex justify-center"><button type="button" onclick="app.clearDraftLtzPhoto()" class="text-xs font-bold text-rose-600 hover:underline">Remove screenshot</button></div>
+              </div>` : `
+              <label class="block max-w-xl mx-auto h-28 rounded-xl border border-dashed border-periwinkle-300 hover:border-periwinkle-500 bg-white flex flex-col items-center justify-center cursor-pointer text-center p-3">
+                <span class="text-sm font-extrabold text-lilac-700">+ Add LTZ Screenshot</span>
+                <span class="text-[10px] text-lilac-400">One image for the entire trim record</span>
+                <input type="file" accept="image/*" class="hidden" onchange="app.onDraftLtzFileChange(event)" />
+              </label>`}
+            <input type="text" value="${this.escapeHTML((this.draftTrim.ltzAppPhoto || {}).desc || '')}" oninput="app.onDraftLtzDescChange(this.value)" placeholder="Optional note about the LTZ screenshot" class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-lilac-200 text-xs text-lilac-900" />
           </div>
-          <div>
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-lilac-600 block mb-2">Full Horse Side Views (Optional)</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <details class="rounded-xl border border-lilac-200 bg-white overflow-hidden">
+            <summary class="cursor-pointer px-3 py-2.5 text-xs font-extrabold text-lilac-700 hover:bg-lilac-50">Additional Photos · Whole-Horse Side Views (Optional)</summary>
+            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               ${sideSlots.map(renderEditorCard).join('')}
             </div>
-          </div>
+          </details>
         `;
+      },
+
+      onDraftLtzFileChange(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        this.processImageFileToDataURL(file, (dataUrl) => {
+          this.draftTrim.ltzAppPhoto = this.draftTrim.ltzAppPhoto || { img: '', desc: '' };
+          this.draftTrim.ltzAppPhoto.img = dataUrl;
+          this.renderTrimPhotoSlotsEditor();
+        });
+      },
+
+      onDraftLtzDescChange(value) {
+        this.draftTrim.ltzAppPhoto = this.draftTrim.ltzAppPhoto || { img: '', desc: '' };
+        this.draftTrim.ltzAppPhoto.desc = value;
+      },
+
+      clearDraftLtzPhoto() {
+        this.draftTrim.ltzAppPhoto = { img: '', desc: '' };
+        this.renderTrimPhotoSlotsEditor();
       },
 
       onDraftSlotFileChange(e, slotKey) {
@@ -4211,6 +4270,7 @@ const renderBubblePill = (ev) => {
             trim.notes = notes;
             trim.beforePhotos = this.draftTrim.beforePhotos;
             trim.afterPhotos = this.draftTrim.afterPhotos;
+            trim.ltzAppPhoto = this.draftTrim.ltzAppPhoto || { img: '', desc: '' };
           }
           this.showToast('Trim record updated');
         } else {
@@ -4220,7 +4280,8 @@ const renderBubblePill = (ev) => {
             hoofScope,
             notes,
             beforePhotos: this.draftTrim.beforePhotos,
-            afterPhotos: this.draftTrim.afterPhotos
+            afterPhotos: this.draftTrim.afterPhotos,
+            ltzAppPhoto: this.draftTrim.ltzAppPhoto || { img: '', desc: '' }
           });
           this.showToast(`Logged trim for ${horse.name}`);
         }
