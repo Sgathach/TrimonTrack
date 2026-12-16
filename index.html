@@ -3795,7 +3795,14 @@ const renderBubblePill = (ev) => {
         const kpiTrimsLabel = document.getElementById('stats-kpi-trims-label');
         const firstKpiCard = document.getElementById('stats-kpi-trims-card');
         const middleKpiCard = document.getElementById('stats-kpi-entities-card');
-        [firstKpiCard, middleKpiCard].forEach(card => card?.classList.toggle('text-center', isTrainingView));
+        const thirdKpiCardForLayout = document.getElementById('stats-kpi-overdue-card');
+        const dateRangeBadge = document.getElementById('stats-date-range-badge');
+        [firstKpiCard, middleKpiCard, thirdKpiCardForLayout].forEach(card => {
+          card?.classList.toggle('text-center', isTrainingView);
+          card?.classList.toggle('p-2', isTrainingView);
+          card?.classList.toggle('p-3', !isTrainingView);
+        });
+        dateRangeBadge?.classList.toggle('hidden', isTrainingView);
         firstKpiCard?.classList.toggle('bg-emerald-50', isTrainingView);
         firstKpiCard?.classList.toggle('border-emerald-200', isTrainingView);
         firstKpiCard?.classList.toggle('bg-white', !isTrainingView);
@@ -3810,7 +3817,8 @@ const renderBubblePill = (ev) => {
             : `${trimMatchCount}`;
         }
 
-        document.getElementById('stats-kpi-entities-label').textContent = isTrainingView ? 'All Training' : 'Horses';
+        const middleKpiLabel = document.getElementById('stats-kpi-entities-label');
+        if (middleKpiLabel) middleKpiLabel.innerHTML = isTrainingView ? 'All Training<br>Entries' : 'Horses';
         document.getElementById('stats-kpi-entities').textContent = isTrainingView
           ? trainingMatchCount
           : uniqueHorseList.length;
