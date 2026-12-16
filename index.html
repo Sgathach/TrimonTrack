@@ -550,13 +550,13 @@
 
       <!-- Compact 3-Column KPI Strip -->
       <div class="grid grid-cols-3 gap-2">
-        <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
+        <div id="stats-kpi-trims-card" class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
           <span id="stats-kpi-trims-label" class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-600 block">Trims</span>
           <p id="stats-kpi-trims" class="text-lg sm:text-2xl font-extrabold text-lilac-900 mt-0.5">0</p>
           <span id="stats-date-range-badge" class="text-[10px] font-bold text-lilac-500 block truncate">All dates</span>
         </div>
 
-        <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
+        <div id="stats-kpi-entities-card" class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
           <span id="stats-kpi-entities-label" class="text-[10px] font-extrabold uppercase tracking-wider text-lilac-600 block">Horses</span>
           <p id="stats-kpi-entities" class="text-lg sm:text-2xl font-extrabold text-lilac-900 mt-0.5">0</p>
           <p id="stats-kpi-subentities" class="text-[10px] font-semibold text-lilac-500 truncate">0 stables</p>
@@ -574,9 +574,12 @@
       <!-- Results Display Card with 3-Mode Density Switcher -->
       <div class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
+          <div class="min-w-0">
             <h3 id="stats-results-heading" class="text-sm sm:text-base font-extrabold text-lilac-900">Monthly Summary</h3>
             <p id="stats-results-sub" class="text-[11px] text-lilac-500">Grouped by month for fast mobile scanning</p>
+            <button type="button" id="stats-training-summary-toggle" onclick="app.toggleStatsTrainingSummary()"
+              class="hidden mt-1 text-[11px] font-extrabold text-lilac-700 hover:text-lilac-900 underline underline-offset-2"
+              aria-expanded="true">Collapse entries</button>
           </div>
 
           <div class="flex flex-wrap items-center gap-1.5">
@@ -1770,6 +1773,7 @@
       statsViewMode: 'summary',
       statsCompactSort: 'newest',
       expandedStatsMonths: {},
+      statsTrainingSummaryCollapsed: false,
       batchStagedPhotos: [],
       activeBatchSlotKey: 'fl',
       draftTrainingLinkedTrimIds: [],
@@ -3464,6 +3468,11 @@ const renderBubblePill = (ev) => {
         this.renderStatistics();
       },
 
+      toggleStatsTrainingSummary() {
+        this.statsTrainingSummaryCollapsed = !this.statsTrainingSummaryCollapsed;
+        this.renderStatistics();
+      },
+
       toggleStatsCompactSort() {
         this.statsCompactSort = this.statsCompactSort === 'newest' ? 'oldest' : 'newest';
         const label = document.getElementById('stats-compact-sort-label');
@@ -3774,6 +3783,13 @@ const renderBubblePill = (ev) => {
         const uniqueHorseList = Object.values(uniqueHorsesMap).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 
         const kpiTrimsLabel = document.getElementById('stats-kpi-trims-label');
+        const firstKpiCard = document.getElementById('stats-kpi-trims-card');
+        const middleKpiCard = document.getElementById('stats-kpi-entities-card');
+        [firstKpiCard, middleKpiCard].forEach(card => card?.classList.toggle('text-center', isTrainingView));
+        firstKpiCard?.classList.toggle('bg-emerald-50', isTrainingView);
+        firstKpiCard?.classList.toggle('border-emerald-200', isTrainingView);
+        firstKpiCard?.classList.toggle('bg-white', !isTrainingView);
+        firstKpiCard?.classList.toggle('border-lilac-200', !isTrainingView);
         if (isTrainingView) {
           kpiTrimsLabel.textContent = 'Training Hours';
           document.getElementById('stats-kpi-trims').textContent = `${trainingHoursSum.toFixed(1)}h`;
@@ -3797,6 +3813,7 @@ const renderBubblePill = (ev) => {
         const thirdKpiValue = document.getElementById('stats-kpi-overdue');
         const thirdKpiSub = document.getElementById('stats-kpi-overdue-avg');
         const thirdKpiCard = document.getElementById('stats-kpi-overdue-card');
+        thirdKpiCard?.classList.toggle('text-center', isTrainingView);
         if (isTrainingView) {
           thirdKpiCard?.classList.remove('bg-white','border-lilac-200');
           thirdKpiCard?.classList.add('bg-amber-50','border-amber-200');
@@ -3830,6 +3847,13 @@ const renderBubblePill = (ev) => {
 
 
         const graphContainer = document.getElementById('stats-timeline-graph');
+        const trainingSummaryToggle = document.getElementById('stats-training-summary-toggle');
+        if (trainingSummaryToggle) {
+          trainingSummaryToggle.classList.toggle('hidden', !isTrainingView);
+          trainingSummaryToggle.textContent = this.statsTrainingSummaryCollapsed ? 'Show entries' : 'Collapse entries';
+          trainingSummaryToggle.setAttribute('aria-expanded', String(!this.statsTrainingSummaryCollapsed));
+        }
+        graphContainer?.classList.toggle('hidden', isTrainingView && this.statsTrainingSummaryCollapsed);
         if (matched.length === 0) {
           graphContainer.innerHTML = `
             <div class="rounded-xl bg-lilac-50/70 border border-lilac-200/80 p-6 text-center space-y-2">
@@ -3940,8 +3964,10 @@ const renderBubblePill = (ev) => {
                       <span class="text-xs font-extrabold text-lilac-600 shrink-0">${isExpanded ? '▲' : '▼'}</span>
                     </button>
                     ${isExpanded ? `
-                      <div class="p-2.5 space-y-1.5 border-t border-lilac-100">
-                        ${items.map(renderCompactRow).join('')}
+                      <div class="p-2.5 border-t border-lilac-100 ${isTrainingView ? 'max-h-[44rem] overflow-y-auto overscroll-contain' : ''}">
+                        <div class="space-y-1.5">
+                          ${items.map(renderCompactRow).join('')}
+                        </div>
                       </div>
                     ` : ''}
                   </div>
@@ -3960,7 +3986,7 @@ const renderBubblePill = (ev) => {
           });
 
           graphContainer.innerHTML = `
-            <div class="space-y-1.5">
+            <div class="space-y-1.5 ${isTrainingView ? 'max-h-[44rem] overflow-y-auto overscroll-contain pr-1' : ''}">
               ${ordered.map(renderCompactRow).join('')}
             </div>
           `;
