@@ -447,11 +447,11 @@
         </div>
 
         <div id="stats-training-type-field" class="hidden">
-          <label for="stats-training-type-select" class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Training Type</label>
-          <select id="stats-training-type-select" onchange="app.renderStatistics()" class="w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 text-xs sm:text-sm font-bold text-lilac-900">
-            <option value="ALL">All Training Types</option>
-            
-          </select>
+          <label class="block text-[11px] font-extrabold uppercase tracking-wider text-lilac-700 mb-1">Training Type</label>
+          <details id="stats-training-type-dropdown" class="relative">
+            <summary id="stats-training-type-summary" class="list-none cursor-pointer w-full px-3 py-2 rounded-xl bg-lilac-50 border border-lilac-200 text-xs sm:text-sm font-bold text-lilac-900 flex items-center justify-between gap-2">All Training Types <span aria-hidden="true">⌄</span></summary>
+            <div id="stats-training-type-options" class="absolute z-30 top-full left-0 right-0 mt-1 p-2 rounded-xl bg-white border border-lilac-200 shadow-lg max-h-56 overflow-y-auto space-y-1"></div>
+          </details>
         </div>
 
         <!-- Row 2: Owner, Stable, Trim Status -->
@@ -562,14 +562,14 @@
           <p id="stats-kpi-subentities" class="text-[10px] font-semibold text-lilac-500 truncate">0 stables</p>
         </div>
 
-        <div class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
+        <div id="stats-kpi-overdue-card" class="bg-white rounded-2xl border border-lilac-200 p-3 shadow-card">
           <span id="stats-kpi-overdue-label" class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 block">Past-cycle trims</span>
           <p id="stats-kpi-overdue" class="text-lg sm:text-2xl font-extrabold text-rose-800 mt-0.5">0</p>
           <p id="stats-kpi-overdue-avg" class="text-[10px] font-semibold text-lilac-500 truncate">Historical interval</p>
         </div>
       </div>
 
-      <p class="px-1 text-[10px] text-lilac-500">“Past-cycle trims” measures historical gaps between consecutive trims that exceeded the horse’s set cycle. It is not the same as a horse being overdue today.</p>
+      <p id="stats-trim-cycle-note" class="px-1 text-[10px] text-lilac-500">“Past-cycle trims” measures historical gaps between consecutive trims that exceeded the horse’s set cycle. It is not the same as a horse being overdue today.</p>
 
       <!-- Results Display Card with 3-Mode Density Switcher -->
       <div class="bg-white rounded-2xl border border-lilac-200 p-3.5 sm:p-4 shadow-card space-y-3">
@@ -1993,16 +1993,25 @@
 
       renderTrainingTypeOptions() {
         const select = document.getElementById('training-type');
-        const stats = document.getElementById('stats-training-type-select');
+        const statsOptions = document.getElementById('stats-training-type-options');
         const current = select?.value || 'registered_trimmer_farrier';
         const types = this.state.trainingTypes || this.trainingTypes;
         if (select) select.innerHTML = types.map(t => `<option value="${this.escapeHTML(t.id)}" ${t.active === false ? 'disabled' : ''}>${this.escapeHTML(t.name)}${t.active === false ? ' (Archived)' : ''}</option>`).join('');
         if (select && [...select.options].some(o => o.value === current)) select.value = current;
-        if (stats) {
-          const selected = stats.value || 'ALL';
-          stats.innerHTML = '<option value="ALL">All Training Types</option>' + types.map(t => `<option value="${this.escapeHTML(t.id)}">${this.escapeHTML(t.name)}${t.active === false ? ' (Archived)' : ''}</option>`).join('');
-          if ([...stats.options].some(o => o.value === selected)) stats.value = selected;
+        if (statsOptions) {
+          const selected = new Set([...statsOptions.querySelectorAll('input:checked')].map(input => input.value));
+          statsOptions.innerHTML = types.map(t => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-lilac-50 text-xs font-semibold text-lilac-900"><input type="checkbox" value="${this.escapeHTML(t.id)}" ${selected.has(t.id) ? 'checked' : ''} onchange="app.renderStatistics()" class="rounded border-lilac-300 text-lilac-600 focus:ring-lilac-500"><span>${this.escapeHTML(t.name)}${t.active === false ? ' (Archived)' : ''}</span></label>`).join('');
+          this.updateStatsTrainingTypeSummary();
         }
+      },
+
+      updateStatsTrainingTypeSummary() {
+        const options = document.getElementById('stats-training-type-options');
+        const summary = document.getElementById('stats-training-type-summary');
+        if (!options || !summary) return;
+        const checked = [...options.querySelectorAll('input:checked')];
+        const names = checked.map(input => input.parentElement?.querySelector('span')?.textContent || input.value);
+        summary.innerHTML = `${names.length ? this.escapeHTML(names.length === 1 ? names[0] : `${names.length} types selected`) : 'All Training Types'} <span aria-hidden="true">⌄</span>`;
       },
 
       trainingPalette: ['#8B5CF6','#A78BFA','#6366F1','#3B82F6','#0EA5E9','#14B8A6','#22C55E','#EAB308','#F59E0B','#F472B6'],
@@ -3515,8 +3524,8 @@ const renderBubblePill = (ev) => {
         document.getElementById('stats-owner-select').value = 'ALL';
         document.getElementById('stats-stable-select').value = 'ALL';
         document.getElementById('stats-status-select').value = 'ALL';
-        const trainingType = document.getElementById('stats-training-type-select');
-        if (trainingType) trainingType.value = 'ALL';
+        document.querySelectorAll('#stats-training-type-options input').forEach(input => { input.checked = false; });
+        this.updateStatsTrainingTypeSummary();
         document.getElementById('stats-horse-select').value = 'ALL';
         document.getElementById('stats-breed-select').value = 'ALL';
         document.getElementById('stats-keyword-input').value = '';
@@ -3563,7 +3572,8 @@ const renderBubblePill = (ev) => {
         const ownerFilter = document.getElementById('stats-owner-select').value;
         const stableFilter = document.getElementById('stats-stable-select').value;
         const statusFilter = document.getElementById('stats-status-select').value;
-        const trainingTypeFilter = document.getElementById('stats-training-type-select')?.value || 'ALL';
+        const trainingTypeFilters = [...document.querySelectorAll('#stats-training-type-options input:checked')].map(input => input.value);
+        this.updateStatsTrainingTypeSummary();
         const isTrainingView = this.statsRecordType === 'trainings';
         const horseFilter = document.getElementById('stats-horse-select').value;
         const breedFilter = document.getElementById('stats-breed-select').value;
@@ -3578,6 +3588,7 @@ const renderBubblePill = (ev) => {
         if (ownerFilter !== 'ALL') summaryParts.push(`Owner: ${ownerFilter}`);
         if (stableFilter !== 'ALL') summaryParts.push(`Stable: ${stableFilter}`);
         if (statusFilter !== 'ALL') summaryParts.push(statusFilter === 'overdue' ? 'Overdue' : 'On Time');
+        if (isTrainingView && trainingTypeFilters.length) summaryParts.push(`${trainingTypeFilters.length} training type${trainingTypeFilters.length === 1 ? '' : 's'}`);
         if (horseFilter !== 'ALL') {
           const hObj = this.state.horses.find(h => h.id === horseFilter);
           if (hObj) summaryParts.push(hObj.name);
@@ -3689,7 +3700,7 @@ const renderBubblePill = (ev) => {
           if (startDate && rec.date < startDate) return false;
           if (endDate && rec.date > endDate) return false;
           if (isTrainingView) {
-            if (trainingTypeFilter !== 'ALL' && rec.stable !== trainingTypeFilter) return false;
+            if (trainingTypeFilters.length && !trainingTypeFilters.includes(rec.stable)) return false;
           } else {
             if (ownerFilter !== 'ALL' && rec.owner !== ownerFilter) return false;
             if (stableFilter !== 'ALL' && rec.stable !== stableFilter) return false;
@@ -3752,33 +3763,43 @@ const renderBubblePill = (ev) => {
             : `${trimMatchCount}`;
         }
 
-        document.getElementById('stats-kpi-entities-label').textContent = isTrainingView ? 'Training Days' : 'Horses';
+        document.getElementById('stats-kpi-entities-label').textContent = isTrainingView ? 'All Training' : 'Horses';
         document.getElementById('stats-kpi-entities').textContent = isTrainingView
-          ? trainingDaysSum
+          ? trainingMatchCount
           : uniqueHorseList.length;
-        document.getElementById('stats-kpi-subentities').textContent = isTrainingView
-          ? 'Completed non-Praktikum days'
-          : `${uniqueStables.size} ${uniqueStables.size === 1 ? 'stable' : 'stables'}${trainingMatchCount > 0 ? ` • ${trainingHoursSum.toFixed(1)}h train` : ''}`;
+        const middleSub = document.getElementById('stats-kpi-subentities');
+        if (middleSub) {
+          middleSub.textContent = isTrainingView ? '' : `${uniqueStables.size} ${uniqueStables.size === 1 ? 'stable' : 'stables'}${trainingMatchCount > 0 ? ` • ${trainingHoursSum.toFixed(1)}h train` : ''}`;
+          middleSub.classList.toggle('hidden', isTrainingView);
+        }
         const thirdKpiLabel = document.getElementById('stats-kpi-overdue-label');
         const thirdKpiValue = document.getElementById('stats-kpi-overdue');
         const thirdKpiSub = document.getElementById('stats-kpi-overdue-avg');
+        const thirdKpiCard = document.getElementById('stats-kpi-overdue-card');
         if (isTrainingView) {
+          thirdKpiCard?.classList.remove('bg-white','border-lilac-200');
+          thirdKpiCard?.classList.add('bg-amber-50','border-amber-200');
           if (thirdKpiLabel) thirdKpiLabel.textContent = 'Praktikum Days';
           if (thirdKpiValue) thirdKpiValue.textContent = practikumDaysSum.toFixed(1);
-          if (thirdKpiSub) thirdKpiSub.textContent = 'Completed Praktikum days';
-          thirdKpiValue?.classList.remove('text-rose-800');
-          thirdKpiValue?.classList.add('text-lilac-900');
-          thirdKpiLabel?.classList.remove('text-rose-700');
-          thirdKpiLabel?.classList.add('text-lilac-600');
+          if (thirdKpiSub) { thirdKpiSub.textContent = ''; thirdKpiSub.classList.add('hidden'); }
+          thirdKpiValue?.classList.remove('text-rose-800','text-lilac-900');
+          thirdKpiValue?.classList.add('text-amber-800');
+          thirdKpiLabel?.classList.remove('text-rose-700','text-lilac-600');
+          thirdKpiLabel?.classList.add('text-amber-700');
         } else {
+          thirdKpiCard?.classList.remove('bg-amber-50','border-amber-200');
+          thirdKpiCard?.classList.add('bg-white','border-lilac-200');
           if (thirdKpiLabel) thirdKpiLabel.textContent = 'Past-cycle trims';
           if (thirdKpiValue) thirdKpiValue.textContent = overdueCount;
-          if (thirdKpiSub) thirdKpiSub.textContent = overdueCount > 0 ? `Avg +${Math.round(overdueDaysSum / overdueCount)}d late` : 'No past-cycle intervals';
+          if (thirdKpiSub) { thirdKpiSub.textContent = overdueCount > 0 ? `Avg +${Math.round(overdueDaysSum / overdueCount)}d late` : 'No past-cycle intervals'; thirdKpiSub.classList.remove('hidden'); }
           thirdKpiValue?.classList.add('text-rose-800');
-          thirdKpiValue?.classList.remove('text-lilac-900');
+          thirdKpiValue?.classList.remove('text-lilac-900','text-amber-800');
           thirdKpiLabel?.classList.add('text-rose-700');
-          thirdKpiLabel?.classList.remove('text-lilac-600');
+          thirdKpiLabel?.classList.remove('text-lilac-600','text-amber-700');
         }
+
+        const trimCycleNote = document.getElementById('stats-trim-cycle-note');
+        if (trimCycleNote) trimCycleNote.classList.toggle('hidden', isTrainingView);
 
         const rangeBadge = document.getElementById('stats-date-range-badge');
         if (startDate && endDate) rangeBadge.textContent = `${this.formatPrettyDate(startDate)} – ${this.formatPrettyDate(endDate)}`;
