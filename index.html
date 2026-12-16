@@ -3406,6 +3406,9 @@ const renderBubblePill = (ev) => {
         if (trainingKindButton) trainingKindButton.className = trims ? idleKindCls : activeKindCls;
         const label = document.getElementById('stats-filter-button-label');
         if (label) label.textContent = `Filters · ${trims ? 'Trims' : 'Training'}`;
+        const timelineButton = document.getElementById('stats-mode-timeline');
+        timelineButton?.classList.toggle('hidden', !trims);
+        if (!trims && this.statsViewMode === 'timeline') this.statsViewMode = 'compact';
         if (this.statsViewMode === 'summary') {
           const resultsHeading = document.getElementById('stats-results-heading');
           const resultsSub = document.getElementById('stats-results-sub');
@@ -3433,13 +3436,20 @@ const renderBubblePill = (ev) => {
       },
 
       setStatsViewMode(mode) {
+        // Training uses Summary and Compact only; Timeline repeats the same entries
+        // and creates an unnecessary third navigation option on smaller screens.
+        if (this.statsRecordType === 'trainings' && mode === 'timeline') mode = 'compact';
         this.statsViewMode = mode;
         const activeCls = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition bg-white text-lilac-900 shadow-2xs';
         const idleCls = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold transition text-lilac-700 hover:text-lilac-900';
 
         document.getElementById('stats-mode-summary').className = mode === 'summary' ? activeCls : idleCls;
         document.getElementById('stats-mode-compact').className = mode === 'compact' ? activeCls : idleCls;
-        document.getElementById('stats-mode-timeline').className = mode === 'timeline' ? activeCls : idleCls;
+        const timelineButton = document.getElementById('stats-mode-timeline');
+        if (timelineButton) {
+          timelineButton.className = mode === 'timeline' ? activeCls : idleCls;
+          timelineButton.classList.toggle('hidden', this.statsRecordType === 'trainings');
+        }
 
         const sortBtn = document.getElementById('stats-compact-sort-btn');
         if (sortBtn) {
@@ -3964,7 +3974,7 @@ const renderBubblePill = (ev) => {
                       <span class="text-xs font-extrabold text-lilac-600 shrink-0">${isExpanded ? '▲' : '▼'}</span>
                     </button>
                     ${isExpanded ? `
-                      <div class="p-2.5 border-t border-lilac-100 ${isTrainingView ? 'max-h-[44rem] overflow-y-auto overscroll-contain' : ''}">
+                      <div class="p-2.5 border-t border-lilac-100">
                         <div class="space-y-1.5">
                           ${items.map(renderCompactRow).join('')}
                         </div>
@@ -3985,8 +3995,14 @@ const renderBubblePill = (ev) => {
             return this.statsCompactSort === 'newest' ? -cmp : cmp;
           });
 
-          graphContainer.innerHTML = `
-            <div class="space-y-1.5 ${isTrainingView ? 'max-h-[44rem] overflow-y-auto overscroll-contain pr-1' : ''}">
+          graphContainer.innerHTML = isTrainingView ? `
+            <div class="rounded-2xl border border-lilac-200 bg-lilac-50/50 p-2 shadow-inner">
+              <div class="max-h-[min(65vh,600px)] overflow-y-auto overscroll-auto pr-1 space-y-1.5" style="-webkit-overflow-scrolling:touch; touch-action:pan-y;">
+                ${ordered.map(renderCompactRow).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="space-y-1.5">
               ${ordered.map(renderCompactRow).join('')}
             </div>
           `;
