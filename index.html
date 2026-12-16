@@ -919,16 +919,17 @@
             class="w-full px-3.5 py-2 rounded-xl bg-lilac-50/70 border border-lilac-200 focus:border-lilac-500 focus:bg-white focus:outline-none text-sm"></textarea>
         </div>
 
-        <!-- Optional Non-Destructive Link to Supervised Trims -->
-        <div class="rounded-xl bg-periwinkle-50/80 border border-periwinkle-200 p-3 space-y-2">
-          <div class="flex items-center justify-between gap-2">
+        <!-- Optional Non-Destructive Link to Supervised Trims (collapsed by default) -->
+        <details class="rounded-xl bg-periwinkle-50/80 border border-periwinkle-200 p-3">
+          <summary class="list-none cursor-pointer flex items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-lilac-900">Link Supervised Trims (Optional)</span>
-            <span class="text-[10px] font-semibold text-lilac-600">Keeps trim logs untouched</span>
-          </div>
+            <span class="text-[10px] font-semibold text-lilac-600 shrink-0">Tap to expand ⌄</span>
+          </summary>
+          <p class="text-[10px] font-semibold text-lilac-600 mt-1.5 mb-2">Keeps trim logs untouched</p>
           <div id="training-linkable-trims-list" class="max-h-32 overflow-y-auto space-y-1.5">
             <!-- Populated by JS -->
           </div>
-        </div>
+        </details>
 
         <div class="flex items-center justify-end gap-2.5 pt-2 border-t border-lilac-100">
           <button type="button" onclick="app.closeModal('modal-training')"
@@ -1781,10 +1782,11 @@
         this.loadState();
         this.renderTrainingTypeOptions();
         this.setupPWA();
-        this.setupHistoryNavigation();
+        const savedNavigation = this.getSavedNavigation();
+        this.setupHistoryNavigation(savedNavigation);
         this.bindDirectSlotUploader();
         this.updateUserHeaderUI();
-        this.setView('overview', null, true);
+        this.setView(savedNavigation.view, savedNavigation.horseId, true);
 
         const settingsInput = document.getElementById('settings-username');
         if (settingsInput) {
@@ -1837,9 +1839,20 @@
         });
       },
 
-      setupHistoryNavigation() {
+      getSavedNavigation() {
+        const validViews = ['overview', 'detail', 'horses', 'trim-training', 'compare', 'statistics', 'settings'];
         try {
-          window.history.replaceState({ view: 'overview', horseId: null }, '');
+          const saved = JSON.parse(localStorage.getItem('trimOnTrackLastNavigation') || 'null');
+          if (saved && validViews.includes(saved.view)) {
+            if (saved.view !== 'detail' || this.state.horses.some(h => h.id === saved.horseId)) return saved;
+          }
+        } catch (e) {}
+        return { view: 'overview', horseId: null };
+      },
+
+      setupHistoryNavigation(initialNavigation = { view: 'overview', horseId: null }) {
+        try {
+          window.history.replaceState(initialNavigation, '');
           window.addEventListener('popstate', (event) => {
             const openModalIds = ['modal-lightbox', 'modal-confirm', 'modal-trim', 'modal-horse', 'modal-training', 'modal-training-color'];
             for (const mid of openModalIds) {
@@ -2123,6 +2136,14 @@
             setView(viewName, horseId = null, skipPushState = false) {
         this.currentView = viewName;
         if (horseId) this.activeHorseId = horseId;
+
+        // Remember the last visible section so refreshes and app restarts return here.
+        try {
+          localStorage.setItem('trimOnTrackLastNavigation', JSON.stringify({
+            view: viewName,
+            horseId: viewName === 'detail' ? this.activeHorseId : null
+          }));
+        } catch (e) {}
 
         if (!skipPushState) {
           try {
@@ -3837,15 +3858,15 @@ const renderBubblePill = (ev) => {
             const trainingRowTone = 'border-lilac-200 hover:border-lilac-300 bg-lilac-50/70 hover:bg-lilac-50';
             return `
               <div onclick="app.openTrainingModal('${item.trainingId}')"
-                class="px-3 py-2 rounded-xl border ${trainingRowTone} transition cursor-pointer">
-                <div class="flex items-center justify-between gap-2 text-xs">
+                class="px-3 py-2.5 rounded-xl border ${trainingRowTone} transition cursor-pointer space-y-1.5">
+                <div class="flex items-center justify-between gap-2 min-w-0">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="font-bold text-lilac-500 w-12 shrink-0">${shortDate}</span>
-                    <span style="background:${trainingTypeMeta.color};color:#fff" class="px-1.5 py-0.2 rounded text-[10px] font-extrabold shrink-0">${this.escapeHTML(trainingTypeMeta.name)}</span>
-                    <span class="font-extrabold text-lilac-900 truncate">${this.escapeHTML(item.horseName)}</span>
+                    <span class="font-bold text-lilac-500 text-xs w-12 shrink-0">${shortDate}</span>
+                    <span style="background:${trainingTypeMeta.color};color:#fff" class="px-1.5 py-0.5 rounded text-[9px] leading-tight font-extrabold">${this.escapeHTML(trainingTypeMeta.name)}</span>
                   </div>
                   <span class="px-1.5 py-0.5 rounded bg-white border border-periwinkle-200 text-lilac-900 text-[10px] font-extrabold shrink-0">${item.hours.toFixed(1)} hrs</span>
                 </div>
+                <p class="font-extrabold text-lilac-900 text-xs leading-snug truncate pl-12">${this.escapeHTML(item.horseName)}</p>
                 ${snippetHTML}
               </div>
             `;
