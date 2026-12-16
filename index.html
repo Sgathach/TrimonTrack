@@ -3802,13 +3802,22 @@ const renderBubblePill = (ev) => {
           card?.classList.toggle('p-2', isTrainingView);
           card?.classList.toggle('p-3', !isTrainingView);
         });
+        // Keep all three Training KPI numbers on exactly the same baseline.
+        [kpiTrimsLabel, document.getElementById('stats-kpi-entities-label'), document.getElementById('stats-kpi-overdue-label')].forEach(label => {
+          if (!label) return;
+          label.style.minHeight = isTrainingView ? '2.4em' : '';
+          label.style.display = isTrainingView ? 'flex' : '';
+          label.style.alignItems = isTrainingView ? 'center' : '';
+          label.style.justifyContent = isTrainingView ? 'center' : '';
+          label.style.lineHeight = isTrainingView ? '1.2' : '';
+        });
         dateRangeBadge?.classList.toggle('hidden', isTrainingView);
         firstKpiCard?.classList.toggle('bg-emerald-50', isTrainingView);
         firstKpiCard?.classList.toggle('border-emerald-200', isTrainingView);
         firstKpiCard?.classList.toggle('bg-white', !isTrainingView);
         firstKpiCard?.classList.toggle('border-lilac-200', !isTrainingView);
         if (isTrainingView) {
-          kpiTrimsLabel.textContent = 'Training Hours';
+          kpiTrimsLabel.innerHTML = 'All<br>Training Hours';
           document.getElementById('stats-kpi-trims').textContent = `${trainingHoursSum.toFixed(1)}h`;
         } else {
           kpiTrimsLabel.textContent = trainingMatchCount > 0 ? 'Trims + Training' : 'Trims';
